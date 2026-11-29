@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Dissolution et dilution : préparer une solution</title>
 <link rel="stylesheet" href="../shared/fonts.css">
+<script src="../shared/verrerie.js"></script>
 <style>
 :root{--bg:#EBEFF2;--card:#F8FAFB;--tx:#14222C;--mut:#566673;--bd:#CBD4DA;--pri:#1B5E8C;--pri2:#E1ECF4;--ok:#12805c;--okbg:#e6f6ef;--bad:#c0392b;--badbg:#fdecea;--warn:#b45309;--warnbg:#fff4e0;--hint:#fff8d6;--onpri:#fff;--glass:#35506f;--water:#9cc9e8}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0D1419;--card:#162027;--tx:#E4ECF0;--mut:#93A4AF;--bd:#2A3944;--pri:#6BB4E8;--pri2:#1B2B38;--ok:#4ade80;--okbg:#14301f;--bad:#f87171;--badbg:#3a1a1a;--warn:#fbbf24;--warnbg:#3a2d12;--hint:#3a3512;--onpri:#0D1419;--glass:#9fb3c4;color-scheme:dark}}
@@ -45,14 +46,13 @@ button{font:inherit;cursor:pointer}
 .scene .tbl{fill:var(--pri2)}
 .scene .ln{stroke:var(--glass);fill:none}
 .scene text{fill:var(--mut);font-size:13px;font-family:inherit}
-.scene .liqg,.scene .g-pip,.scene .bliq-g{transition:transform .9s ease}
 .scene .g-pip{transition:transform 1.1s ease}
-.scene .liq,.scene .grad,.scene .stopper,.scene .g-funnel,.scene .pfill,.scene .cupsolid{transition:opacity .6s ease}
-.scene .solid{transition:opacity 2.2s ease}
 .scene svg[data-kind="diss"] .only-dil{display:none}
 .scene svg[data-kind="dil"] .only-diss{display:none}
-.scene .g-piss{transition:transform .55s ease}
-.scene .g-past,.scene .g-bal,.scene .propi,.scene .g-waste{transition:opacity .4s ease}
+.scene .g-past,.scene .g-piss{transition:opacity .4s ease,transform .55s ease}
+/* gamme Verrerie : trait de 2,5 px quel que soit l'agrandissement de la pièce */
+.scene svg.verrerie .vp *{vector-effect:non-scaling-stroke}
+.vic{display:inline-flex;width:34px;height:42px;align-items:center;justify-content:center;flex:none}.vic svg{max-width:100%;max-height:100%}
 .scene .dropx{opacity:0}
 .scene .dropx.fall{animation:dfall .5s ease-in}
 @keyframes dfall{0%{opacity:1;transform:translateY(0)}85%{opacity:1}100%{opacity:0;transform:translateY(24px)}}
@@ -279,90 +279,71 @@ const PIP=[1,2,5,10,20,25],FIOLES=[50,100,200,250,500];
 
 /* ====================== SCÈNE SVG ====================== */
 function createScene(host,uid,kind){
- const FL='M285 60 L285 150 C232 165 215 210 215 262 C215 318 250 345 300 345 C350 345 385 318 385 262 C385 210 368 165 315 150 L315 60 Z';
- const BK='M70 220 L70 338 Q70 342 74 342 L166 342 Q170 342 170 338 L170 220';
- let grains='';for(let i=0;i<34;i++){grains+=`<circle cx="${262+(i*37%76)}" cy="${330+(i*13%14)}" r="${(2.6+(i%3)*0.6).toFixed(1)}"/>`;}
- host.innerHTML=`<svg viewBox="0 0 560 400" data-kind="${kind}" role="img" aria-label="Schéma de la manipulation : fiole jaugée, béchers et pipette">
- <defs>
-  <clipPath id="fc-${uid}"><path d="${FL}"/></clipPath>
-  <clipPath id="bc-${uid}"><path d="${BK} Z"/></clipPath>
-  <clipPath id="pc-${uid}"><rect class="pclip" x="-16" y="-170" width="32" height="170"/></clipPath>
-  <linearGradient id="gr-${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".8"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></linearGradient>
- </defs>
+ /* Matériel dessiné avec la gamme Verrerie (shared/verrerie.js) : une seule manière de dessiner la verrerie du site.
+    Les pièces sont des chaînes SVG : on redessine les couches dynamiques à chaque état, la fiole garde son groupe
+    pour les animations (agiter, retourner). Le niveau, la teinte et l'opacité du solide suivent l'état par interpolation. */
+ const V=window.Verrerie;
+ const SOLNAME={'#2b7bd6':'cuivre','#8e1f8c':'permanganate','#1f3fa8':'cuivre','#f2b400':'jaune'};
+ const nom=c=>SOLNAME[c]||'eau';
+ /* l'intensité de la teinte (concentration) module l'opacité de l'aplat du liquide, sans toucher au verre */
+ const tint=(str,f)=>f>=0.995?str:str.replace(/fill="(var\(--v-(?:eau|cuivre|permanganate|fer|jaune|vert|organique)\))"/g,'fill="$1" fill-opacity="'+f.toFixed(2)+'"');
+ const pc=(id,o,x,y,sc,f)=>`<g transform="translate(${x},${y}) scale(${sc})">${tint(V.g(id,o,0,0),f==null?1:f)}</g>`;
+ const FLD='M-6,-125 V-67.5 A34,34 0 1,0 6,-67.5 V-125 Z';
+ let grains='';for(let i=0;i<34;i++){grains+=`<circle cx="${(-19+(i*37%76)/2).toFixed(1)}" cy="${(-7+(i*13%14)/2).toFixed(1)}" r="${(1.3+(i%3)*0.3).toFixed(1)}"/>`;}
+ host.innerHTML=`<svg class="verrerie" viewBox="0 0 560 400" data-kind="${kind}" role="img" aria-label="Schéma de la manipulation : fiole jaugée, béchers et pipette">
+ <defs><clipPath id="fc-${uid}"><path d="${FLD}"/></clipPath></defs>
  <rect class="tbl" x="0" y="345" width="560" height="55"/>
- <g class="only-dil"><g clip-path="url(#bc-${uid})"><g class="bliq-g" style="transform:translateY(124px)"><rect class="bliq" x="70" y="220" width="100" height="124" fill="#2b7bd6" opacity=".9"/></g></g>
-  <path class="ln" d="${BK}" stroke-width="3"/><line class="ln" x1="64" y1="220" x2="176" y2="220" stroke-width="3"/><text x="120" y="368" text-anchor="middle">solution mère</text></g>
- <g class="only-diss tblcup"><path class="ln" d="M110 326 Q150 352 190 326 Z" stroke-width="3"/><ellipse class="cupsolid" cx="150" cy="324" rx="26" ry="8" fill="#4b8fe0" opacity="0"/><text x="150" y="368" text-anchor="middle">coupelle</text></g>
- <g class="only-diss g-bal" opacity="0">
-  <rect x="50" y="298" width="170" height="47" rx="8" fill="var(--pri2)" stroke="var(--glass)" stroke-width="2.5"/>
-  <rect x="64" y="308" width="82" height="25" rx="4" fill="#1d2b1f"/>
-  <text class="bal-d" x="140" y="326" text-anchor="end" style="fill:#9dff9d;font:600 16px ui-monospace,Menlo,Consolas,monospace">0,00 g</text>
-  <rect x="160" y="310" width="42" height="21" rx="5" fill="var(--card)" stroke="var(--glass)" stroke-width="1.5"/><text x="181" y="325" text-anchor="middle" style="font-size:12px;font-weight:700">T</text>
-  <line x1="135" y1="298" x2="135" y2="288" stroke="var(--glass)" stroke-width="3"/>
-  <ellipse cx="135" cy="286" rx="64" ry="7" fill="var(--card)" stroke="var(--glass)" stroke-width="2.5"/>
-  <g class="bal-cup" opacity="0"><path d="M103 279 Q135 302 167 279 Z" fill="var(--card)" stroke="var(--glass)" stroke-width="2.5"/><ellipse class="bal-solid" cx="135" cy="277" rx="20" ry="5" fill="#f4f4f4" opacity="0"/></g>
-  <text x="135" y="368" text-anchor="middle">balance</text>
- </g>
- <g class="only-dil g-waste" opacity="0"><path class="ln" d="M396 304 L396 341 Q396 345 400 345 L436 345 Q440 345 440 341 L440 304" stroke-width="2.5"/><text x="418" y="368" text-anchor="middle" style="font-size:11px">récupération</text></g>
- <g class="g-flask">
-  <g clip-path="url(#fc-${uid})"><g class="liqg" style="transform:translateY(250px)"><rect class="liq" x="200" y="95" width="200" height="262" fill="#9cc9e8" opacity=".35"/><rect class="grad" x="200" y="95" width="200" height="262" fill="url(#gr-${uid})" opacity="0"/></g>
-   <g class="solid" opacity="0" fill="#fff" stroke="#8aa" stroke-width=".5">${grains}</g></g>
-  <path class="ln" d="${FL}" stroke-width="3"/>
-  <line x1="280" x2="320" y1="95" y2="95" stroke="#c0392b" stroke-width="2.5"/>
-  <text x="326" y="99" style="font-size:12px">trait de jauge</text>
-  <text class="grav" x="300" y="262" text-anchor="middle" style="font-size:11px;opacity:.75"></text>
-  <path class="stopper" d="M281 44 L319 44 L315 72 L285 72 Z" fill="#7b8a9c" opacity="0"/>
- </g>
+ <g class="only-dil L-bk"></g>
+ <g class="only-diss L-tbl"></g>
+ <g class="only-dil L-waste"></g>
+ <g class="g-flask"><g class="L-fl"></g></g>
  <text x="300" y="368" text-anchor="middle">fiole jaugée</text>
- <g class="g-funnel only-diss" opacity="0"><path d="M252 24 L348 24 L314 62 L314 92 L286 92 L286 62 Z" fill="rgba(160,190,220,.35)" stroke="var(--glass)" stroke-width="2"/></g>
- <g class="g-piss" opacity="0" style="transform:translate(486px,300px)">
-  <rect x="-22" y="-18" width="44" height="64" rx="9" fill="rgba(255,255,255,.55)" stroke="var(--glass)" stroke-width="2.5"/>
-  <rect x="-8" y="-32" width="16" height="16" fill="rgba(255,255,255,.55)" stroke="var(--glass)" stroke-width="2"/>
-  <path d="M-3 -32 L-3 -46 L-16 -60 L-11 -64 L3 -48 L3 -32" fill="rgba(255,255,255,.7)" stroke="var(--glass)" stroke-width="2" stroke-linejoin="round"/>
-  <text x="0" y="22" text-anchor="middle" style="font-size:10px">eau dist.</text>
- </g>
- <g class="g-past" opacity="0"><ellipse cx="300" cy="14" rx="8" ry="11" fill="#c0392b" opacity=".85"/><rect class="ln" x="298" y="24" width="4" height="46" stroke-width="1.6"/><path class="ln" d="M298 70 L302 70 L300.6 78 L299.4 78 Z" stroke-width="1.4"/><circle class="dropx" cx="300" cy="82" r="3.2" fill="#9cc9e8"/></g>
- <g class="g-pip only-dil" style="transform:translate(500px,345px)">
-  <g class="pfill" opacity="0" clip-path="url(#pc-${uid})"><rect x="-2.4" y="-62" width="4.8" height="62"/><ellipse cx="0" cy="-74" rx="8" ry="13"/><rect x="-2.4" y="-165" width="4.8" height="92"/></g>
-  <path class="ln" d="M-2 0 L2 0 L3.2 -16 L-3.2 -16 Z" stroke-width="1.6"/><rect class="ln" x="-3.2" y="-62" width="6.4" height="46" stroke-width="1.6"/>
-  <ellipse class="ln" cx="0" cy="-74" rx="10" ry="14" stroke-width="1.6"/><rect class="ln" x="-3.2" y="-150" width="6.4" height="62" stroke-width="1.6"/>
-  <line x1="-6" x2="6" y1="-135" y2="-135" stroke="#c0392b" stroke-width="2"/>
-  <g class="propi" opacity="0"><path d="M-8 -150 L8 -150 L11 -172 Q0 -190 -11 -172 Z" fill="#c0392b" opacity=".92"/><text x="0" y="-160" text-anchor="middle" style="font-size:8px;fill:#fff;font-weight:700">A S E</text></g>
- </g>
+ <text x="322" y="149" style="font-size:12px">trait de jauge</text>
+ <text class="grav" x="300" y="276" text-anchor="middle" style="font-size:11px;opacity:.75"></text>
+ <g class="only-diss L-funnel"></g>
+ <g class="g-piss" opacity="0" style="transform:translate(486px,345px)"><g transform="scale(1.15)">${V.g('pissette',{},0,0)}</g><text x="0" y="22" text-anchor="middle" style="font-size:10px">eau dist.</text></g>
+ <g class="g-past" opacity="0" style="transform:translate(0,22px)"><ellipse cx="300" cy="14" rx="8" ry="11" fill="#c0392b" opacity=".85"/><rect class="ln" x="298" y="24" width="4" height="46" stroke-width="1.6"/><path class="ln" d="M298 70 L302 70 L300.6 78 L299.4 78 Z" stroke-width="1.4"/><circle class="dropx" cx="300" cy="82" r="3.2" fill="#9cc9e8"/></g>
+ <g class="g-pip only-dil" style="transform:translate(500px,345px)"><g class="L-pip"></g></g>
 </svg>`;
  const q=s=>host.querySelector(s);
- const E={liqg:q('.liqg'),liq:q('.liq'),grad:q('.grad'),solid:q('.solid'),funnel:q('.g-funnel'),stopper:q('.stopper'),pip:q('.g-pip'),pfill:q('.pfill'),bliqg:q('.bliq-g'),bliq:q('.bliq'),cup:q('.cupsolid'),flask:q('.g-flask'),
-  bal:q('.g-bal'),balD:q('.bal-d'),balCup:q('.bal-cup'),balSolid:q('.bal-solid'),tblcup:q('.tblcup'),piss:q('.g-piss'),past:q('.g-past'),dropx:q('.dropx'),propi:q('.propi'),waste:q('.g-waste'),pclip:q('.pclip'),grav:q('.grav')};
+ const E={tbl:q('.L-tbl'),bk:q('.L-bk'),waste:q('.L-waste'),fl:q('.L-fl'),funnel:q('.L-funnel'),pip:q('.g-pip'),lpip:q('.L-pip'),piss:q('.g-piss'),past:q('.g-past'),dropx:q('.dropx'),grav:q('.grav'),flask:q('.g-flask')};
  const POS={rest:[500,345],beaker:[120,330],flask:[300,170],waste:[418,326]};
  const retrig=(el,cls)=>{el.classList.remove(cls);void el.getBoundingClientRect();el.classList.add(cls);};
+ const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let S=null;const T={},G={};let raf=0;
+ const setT=(k,v)=>{G[k]=v;if(T[k]===undefined||RM)T[k]=v;};
+ function draw(){
+  const s=S,nm=nom(s.color),f=nm==='eau'?1:clamp(s.op/0.95,0.1,1);
+  /* fiole jaugée : grains de soluté, liquide, bouchon */
+  E.fl.innerHTML=`<g transform="translate(300,345) scale(2)"><g clip-path="url(#fc-${uid})" opacity="${T.so.toFixed(2)}" fill="${s.solidColor||'#f4f4f4'}" stroke="var(--glass)" stroke-width=".4">${grains}</g>${tint(V.g('fiole',{niveau:T.fl,solution:nm,bouchon:!!s.stopper},0,0),f)}</g>`;
+  if(s.funnel)E.funnel.innerHTML=pc('entonnoir',{},300,104,1.2);else E.funnel.innerHTML='';
+  /* béchers et pipette jaugée (dilution) */
+  E.bk.innerHTML=pc('becher',{niveau:T.bk,solution:nom(s.beakerColor)},120,345,1.5)+'<text x="120" y="368" text-anchor="middle">solution mère</text>';
+  E.waste.innerHTML=s.waste?pc('becher',{niveau:0.12,solution:nom(s.beakerColor)},418,345,0.7)+'<text x="418" y="368" text-anchor="middle" style="font-size:11px">récupération</text>':'';
+  E.lpip.innerHTML=`<g transform="scale(.7)">${tint(V.g('pipetteJaugee',{niveau:T.pip,solution:nom(s.pipColor)},0,0),1)}${s.propi?V.g('propipette',{},0,-226):''}</g>`;
+  /* paillasse de pesée (dissolution) : balance et coupelle, ou coupelle seule */
+  if(s.bal)E.tbl.innerHTML=pc('balance',{lecture:s.bal.text},135,345,1.2)+(s.bal.cupOn?pc('verreMontre',{solide:s.bal.solid>0},135,297,1):'')+'<text x="135" y="368" text-anchor="middle">balance</text>';
+  else E.tbl.innerHTML=pc('verreMontre',{solide:!!s.cup},150,345,1.3)+'<text x="150" y="368" text-anchor="middle">coupelle</text>';
+ }
+ function step(){
+  raf=0;let busy=false;
+  for(const k in G){const d=G[k]-T[k];if(Math.abs(d)>0.003){T[k]+=d*0.18;busy=true;}else T[k]=G[k];}
+  draw();if(busy)raf=requestAnimationFrame(step);
+ }
  return {render(s,anim){
-  E.liqg.style.transform=`translateY(${250*(1-s.level)}px)`;
-  E.liq.setAttribute('fill',s.color);E.liq.setAttribute('opacity',s.op);
-  E.grad.setAttribute('opacity',s.grad?1:0);
-  E.solid.setAttribute('opacity',s.solid?(s.solidOp===undefined?1:s.solidOp):0);E.solid.setAttribute('fill',s.solidColor||'#f4f4f4');
-  E.funnel.setAttribute('opacity',s.funnel?1:0);
-  E.stopper.setAttribute('opacity',s.stopper?1:0);
-  if(s.pip){const p=POS[s.pip];E.pip.style.transform=`translate(${p[0]}px,${p[1]}px)`;
-   const pl=s.pipLevel;
-   if(pl===undefined){E.pclip.setAttribute('y',-170);E.pclip.setAttribute('height',170);E.pfill.setAttribute('opacity',s.pipFill?0.9:0);}
-   else{const top=Math.max(-170,-135*pl);E.pclip.setAttribute('y',top);E.pclip.setAttribute('height',-top+2);E.pfill.setAttribute('opacity',pl>0.004?0.9:0);}
-   $$('rect,ellipse',E.pfill).forEach(e=>e.setAttribute('fill',s.pipColor||'#2b7bd6'));}
-  E.propi.setAttribute('opacity',s.propi?1:0);
-  if(s.beakerColor){E.bliq.setAttribute('fill',s.beakerColor);}
-  E.bliqg.style.transform=`translateY(${124*(1-(s.beaker||0))}px)`;
-  E.cup.setAttribute('opacity',s.cup?0.95:0);if(s.cupColor)E.cup.setAttribute('fill',s.cupColor);
-  /* objets de la paillasse (manipulation) */
-  if(E.bal){
-   E.bal.setAttribute('opacity',s.bal?1:0);E.tblcup.style.opacity=s.bal?0:1;
-   if(s.bal){E.balD.textContent=s.bal.text;E.balCup.setAttribute('opacity',s.bal.cupOn?1:0);
-    E.balSolid.setAttribute('opacity',s.bal.solid>0?0.95:0);E.balSolid.setAttribute('fill',s.solidColor||'#f4f4f4');}
-   E.piss.setAttribute('opacity',s.piss?1:0);
-   E.piss.style.transform=s.piss==='pour'?'translate(372px,62px) rotate(-68deg)':'translate(486px,300px)';
-   E.past.setAttribute('opacity',s.past?1:0);
-   E.waste.setAttribute('opacity',s.waste?1:0);
-   E.grav.textContent=s.grav||'';
-   if(s.drop)retrig(E.dropx,'fall');
-  }
+  S=s;
+  setT('fl',clamp(s.level,0,1));
+  setT('so',s.solid?(s.solidOp===undefined?1:s.solidOp):0);
+  setT('bk',clamp(s.beaker||0,0,1));
+  setT('pip',s.pipLevel===undefined?(s.pipFill?1:0):clamp(s.pipLevel,0,1));
+  if(s.pip){const p=POS[s.pip];E.pip.style.transform=`translate(${p[0]}px,${p[1]}px)`;}
+  E.piss.setAttribute('opacity',s.piss?1:0);
+  E.piss.style.transform=s.piss==='pour'?'translate(396px,100px) rotate(-68deg)':'translate(486px,345px)';
+  E.past.setAttribute('opacity',s.past?1:0);
+  E.grav.textContent=s.grav||'';
+  if(s.drop)retrig(E.dropx,'fall');
+  if(raf)cancelAnimationFrame(raf);
+  step();
   if(anim){E.flask.classList.remove('shake','flip');void E.flask.getBoundingClientRect();E.flask.classList.add(anim);setTimeout(()=>E.flask.classList.remove(anim),1800);}
  }};
 }
@@ -817,10 +798,13 @@ function matGroups(){
    {label:'Burette graduée',ok:false,why:'le volume est prélevé avec la pipette jaugée'}])}
  ];
 }
+/* vignettes décoratives de la gamme Verrerie : le libellé reste l'information (la forme seule ne suffit pas) */
+const MAT_ICONS=[[/^Fiole jaugée/,'fiole'],[/^Éprouvette/,'eprouvette'],[/^Bécher/,'becher'],[/^Pipette jaugée/,'pipetteJaugee'],[/^Pipette graduée/,'pipetteGraduee'],[/^Propipette/,'propipette'],[/^Balance/,'balance'],[/^Coupelle/,'verreMontre'],[/^Spatule/,'spatule'],[/^Entonnoir/,'entonnoir'],[/^Pissette/,'pissette'],[/^Thermomètre/,'thermometre'],[/^Agitateur/,'agitateur'],[/^Burette/,'burette'],[/^Erlenmeyer/,'erlenmeyer']];
+function matIcon(label){const m=MAT_ICONS.find(x=>x[0].test(label));return m&&window.Verrerie?`<span class="vic">${Verrerie.svg(m[1],{decoratif:true,marge:2})}</span>`:'';}
 function labMat(){
  const groups=matGroups();
  if(L.ok.mat){labHost.innerHTML=`${mission()}${comps(['ana','Choisir le matériel'])}<p style="margin:6px 0"><b>Matériel validé :</b></p><ul class="lst">${L.mat.map(x=>`<li>${x}</li>`).join('')}</ul><div class="btnrow"><button class="btn pri" id="go-man">Manipuler ▶</button></div>`;$('#go-man').onclick=()=>labGo(PH.MAN,'resume');return;}
- labHost.innerHTML=`${mission()}${comps(['ana','Choisir le matériel'])}`+groups.map((g,gi)=>`<fieldset><legend>${g.title}</legend><div class="opts">${g.opts.map((o,oi)=>`<label class="opt"><input type="${g.type==='radio'?'radio':'checkbox'}" name="g${gi}" data-g="${gi}" data-o="${oi}">${o.label}</label>`).join('')}</div></fieldset>`).join('')+
+ labHost.innerHTML=`${mission()}${comps(['ana','Choisir le matériel'])}`+groups.map((g,gi)=>`<fieldset><legend>${g.title}</legend><div class="opts">${g.opts.map((o,oi)=>`<label class="opt"><input type="${g.type==='radio'?'radio':'checkbox'}" name="g${gi}" data-g="${gi}" data-o="${oi}">${matIcon(o.label)}${o.label}</label>`).join('')}</div></fieldset>`).join('')+
   `<div class="btnrow"><button class="primary" id="ok-mat">Valider mon choix</button></div><div class="fb" id="fb-mat" aria-live="polite"></div>`;
  $('#ok-mat').onclick=()=>{
   const problems=[];
