@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Dissolution et dilution · fiche enseignant · Simulabo PhCh</title>
+<link rel="stylesheet" href="../../shared/fonts.css">
+<link rel="stylesheet" href="../enseignants.css">
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<div class="wrap">
+  <div class="topbar">
+    <a href="../index.html">← Espace enseignant</a>
+    <nav aria-label="Navigation">
+      <a href="../../sims/dissolution-dilution.html">Ouvrir la simulation</a>
+      <a href="../../index.html">Catalogue</a>
+    </nav>
+  </div>
+
+  <header class="head">
+    <p class="kicker">Fiche enseignant · Physique-chimie · Seconde</p>
+    <h1>Dissolution et dilution : préparer une solution</h1>
+    <p class="lead">L'élève découvre les protocoles, s'entraîne au calcul de concentration en masse, puis réalise une préparation complète au laboratoire virtuel : il reformule le problème, prévoit un ordre de grandeur, calcule, choisit la verrerie, manipule, juge l'écart entre la concentration obtenue et celle visée, puis rédige sa conclusion dans un carnet copiable.</p>
+    <ul class="chips" aria-label="Repères">
+      <li>Seconde, voie générale</li>
+      <li>Constitution et transformations de la matière · solutions aqueuses</li>
+      <li>30 à 45 min selon les onglets parcourus (à confirmer en classe)</li>
+      <li>Ordinateur ou tablette, calculatrice, papier</li>
+    </ul>
+    <div class="actions">
+      <a class="btn primary" href="../../sims/dissolution-dilution.html">Ouvrir la simulation</a>
+      <button class="btn" type="button" id="print">Imprimer ou enregistrer en PDF</button>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="Sur cette page">
+    <p class="kicker">Sur cette page</p>
+    <ol>
+      <li><a href="#programme">Programme visé</a></li>
+      <li><a href="#deroule">Déroulé</a></li>
+      <li><a href="#competences">Couverture des compétences</a></li>
+      <li><a href="#reponses">Réponses attendues</a></li>
+      <li><a href="#difficultes">Difficultés fréquentes</a></li>
+      <li><a href="#acces">Accessibilité et mise en œuvre</a></li>
+      <li><a href="#limites">Limites et prolongements</a></li>
+      <li><a href="#sources">Sources</a></li>
+    </ol>
+  </nav>
+
+  <main id="contenu">
+    <section id="programme" aria-labelledby="h-programme">
+      <h2 id="h-programme">Programme visé</h2>
+      <p>Programme de physique-chimie de la classe de Seconde générale et technologique (BO spécial n° 1 du 22 janvier 2019), thème « Constitution et transformations de la matière », solutions aqueuses. Les deux capacités exigibles ci-dessous sont celles que la page annonce en pied de page.</p>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th scope="col">Capacité exigible</th><th scope="col">Où dans l'activité</th></tr></thead>
+          <tbody>
+            <tr><td>Déterminer la valeur de la concentration en masse d'un soluté à partir du mode opératoire de préparation d'une solution par dissolution ou par dilution.</td><td>Onglet « Calculer » ; laboratoire, phases Situation, Calculer et Valider</td></tr>
+            <tr><td>Choisir et utiliser la verrerie adaptée pour préparer une solution par dissolution ou par dilution.</td><td>Laboratoire, phases Matériel et Manipuler ; onglet « Protocoles »</td></tr>
+            <tr><td>Compétences de la démarche scientifique (préambule) : s'approprier, analyser / raisonner, réaliser, valider, communiquer.</td><td>Puces APP · ANA · RÉA · VAL · COM sur chaque tâche</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="deroule" aria-labelledby="h-deroule">
+      <h2 id="h-deroule">Déroulé</h2>
+      <p>La page garde ses trois onglets. Les onglets « Protocoles » et « Calculer » sont inchangés dans leur contenu ; le laboratoire, déjà organisé en phases, est converti en place en six phases. On peut revenir en arrière à tout moment, et la barre des phases permet de rouvrir une phase déjà atteinte avec ses réponses. <b>Verrous conservés</b> (déjà présents avant l'adaptation, justifiés par la logique du TP) : le calcul juste avant le choix du matériel, le matériel juste avant la manipulation, la manipulation terminée (fiole étiquetée) avant la validation. <b>Aucun verrou nouveau</b> : la reformulation, le classement des grandeurs et la prévision ne bloquent pas la suite ; si la prévision est omise, la phase Valider le signale. Les compétences sont codées par tâche (<code>docs/specs/methode-scientifique.md</code>).</p>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th scope="col">Tâche</th><th scope="col">Compétence</th><th scope="col">Ce que fait l'élève</th><th scope="col">Trace attendue</th></tr></thead>
+          <tbody>
+            <tr><td>Onglet 1 · Protocoles : parcourir le protocole</td><td>APP</td><td>Lit le protocole pas à pas (dissolution ou dilution) avec le schéma.</td><td>Aucune trace écrite</td></tr>
+            <tr><td>Onglet 1 · Remettre le protocole dans l'ordre</td><td>ANA</td><td>Ordonne les étapes ; chaque bon choix affiche sa justification.</td><td>Protocole reconstitué</td></tr>
+            <tr><td>Onglet 2 · Calculer (exerciseur)</td><td>RÉA (et ANA pour les exercices de solubilité)</td><td>Calcule C<sub>m</sub>, m, V, F, V<sub>mère</sub> ; décide si une préparation est possible.</td><td>Résultat numérique juste</td></tr>
+            <tr><td>Labo 1 · Situation</td><td>APP, ANA</td><td>Reformule la problématique ; classe les grandeurs (donnée ou à trouver) ; prévoit l'ordre de grandeur de m (dissolution) ou de V<sub>mère</sub> (dilution) avec un degré de certitude.</td><td>Phrase de problématique ; tableau juste ; prévision enregistrée</td></tr>
+            <tr><td>Labo 2 · Calculer</td><td>RÉA, ANA</td><td>Calcule m (ou F puis V<sub>mère</sub>) ; en dissolution, compare la concentration visée à la solubilité (ANA).</td><td>m ou V<sub>mère</sub> juste ; réalisable ou non</td></tr>
+            <tr><td>Labo 3 · Matériel</td><td>ANA</td><td>Choisit récipient et accessoires ; le matériel inadapté ou manquant est refusé avec sa raison.</td><td>Liste de matériel validée</td></tr>
+            <tr><td>Labo 4 · Manipuler</td><td>RÉA</td><td>Agit sur la paillasse : balance, tare, transfert sans perte, pipette jaugée et propipette, ajustement au trait, homogénéisation, étiquette.</td><td>Fiole étiquetée avec C<sub>m</sub></td></tr>
+            <tr><td>Labo 5 · Valider</td><td>VAL</td><td>Relit sa prévision face au résultat ; juge si l'écart entre concentration obtenue et visée est compatible avec la précision du matériel.</td><td>Jugement donné, causes lues ensuite</td></tr>
+            <tr><td>Labo 6 · Conclure</td><td>COM</td><td>Rédige sa conclusion ; copie ou imprime le carnet ; copie le lien de la situation.</td><td>Carnet : problématique, prévision, calcul, matériel, mesures, validation, conclusion</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Cas d'une préparation impossible (concentration supérieure à la solubilité) : le parcours s'arrête après l'étape de faisabilité ; la prévision est relue et l'élève rédige une conclusion dans le carnet sans passer par la manipulation.</p>
+    </section>
+
+    <section id="competences" aria-labelledby="h-competences">
+      <h2 id="h-competences">Couverture des compétences</h2>
+      <p>Lecture structurelle de la page, sans passage en classe.</p>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th scope="col">Compétence</th><th scope="col">Dans la page</th><th scope="col">À prévoir hors page</th></tr></thead>
+          <tbody>
+            <tr><td>APP · S'approprier</td><td>Laboratoire, phase Situation : reformuler la problématique, classer les grandeurs. Onglet Protocoles : lire le protocole.</td><td>Faire schématiser la préparation sur papier avant de commencer.</td></tr>
+            <tr><td>ANA · Analyser / Raisonner</td><td>Prévision de l'ordre de grandeur avec certitude ; faisabilité (solubilité) ; choix du matériel ; ordonner le protocole.</td><td>Faire justifier à l'oral pourquoi la fiole jaugée plutôt que l'éprouvette.</td></tr>
+            <tr><td>RÉA · Réaliser</td><td>Exerciseur de calcul ; calculs du laboratoire ; manipulation à la paillasse virtuelle.</td><td>Reprendre la préparation au laboratoire réel.</td></tr>
+            <tr><td>VAL · Valider</td><td>Phase Valider : relecture de la prévision, jugement de l'écart par rapport à un repère, causes révélées après le jugement.</td><td>Discuter ce que mesurerait réellement le laboratoire (spectrophotométrie, échelle de teintes).</td></tr>
+            <tr><td>COM · Communiquer</td><td>Phase Conclure : conclusion rédigée, carnet copiable et imprimable, lien de la situation.</td><td>Comparer les carnets de deux binômes pour une même situation.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note"><b>Bruit de mesure : sans objet, et c'est déclaré dans la page.</b> La balance et la verrerie sont celles d'un protocole : la tâche est de respecter des masses et des volumes, sans capteur à lecture aléatoire. La précision de la balance et de la pipette sert de repère à la tâche VAL, sans tirage aléatoire. Les valeurs de ce repère sont les <b>tolérances de la simulation</b>, pas celles de la verrerie réelle : <span class="verify">à ajuster ou à vérifier</span> (balance au centigramme, tolérance de 1 % sur la masse pesée ou ±0,01 g ; pipette jaugée 0,4 % ; ajustement au trait ±0,04 mL).</p>
+    </section>
+
+    <section id="reponses" aria-labelledby="h-reponses">
+      <h2 id="h-reponses">Réponses attendues</h2>
+      <details class="reponses">
+        <summary>Afficher les réponses attendues<small>Repliées par défaut pour que la fiche puisse être projetée sans les montrer.</small></summary>
+        <div class="inner">
+          <div class="tablewrap">
+            <table>
+              <thead><tr><th scope="col">Phase</th><th scope="col">Réponse attendue</th><th scope="col">Remarque</th></tr></thead>
+              <tbody>
+                <tr><td>Situation</td><td>Dissolution : V et C<sub>m</sub> données, m à trouver. Dilution : C<sub>m,mère</sub>, C<sub>m,fille</sub>, V<sub>fille</sub> données, V<sub>mère</sub> à trouver.</td><td>Le retour est immédiat sur chaque ligne.</td></tr>
+                <tr><td>Prévision</td><td>Intervalles : m &lt; 0,1 g ; 0,1 à 1 g ; 1 à 10 g ; 10 à 100 g ; ≥ 100 g. V<sub>mère</sub> : &lt; 3 mL ; 3 à 12 mL ; ≥ 12 mL.</td><td>Non corrigée sur le moment, relue en phase Valider.</td></tr>
+                <tr><td>Calculer</td><td>m = C<sub>m</sub> × V (V en L). F = C<sub>m,mère</sub> / C<sub>m,fille</sub> ; V<sub>mère</sub> = V<sub>fille</sub> / F.</td><td>Réponse acceptée à 1 % ; diagnostic d'un facteur 1000 ou d'un rapport inversé.</td></tr>
+                <tr><td>Matériel</td><td>Dissolution : fiole jaugée du volume voulu, balance, coupelle, spatule, entonnoir à solide, pissette, pipette Pasteur. Dilution : pipette jaugée de V<sub>mère</sub>, fiole jaugée de V<sub>fille</sub>, propipette, bécher, pissette, pipette Pasteur.</td><td>Matériel manquant ou inutile : raison donnée.</td></tr>
+                <tr><td>Valider</td><td>Écart compatible si |écart| ≤ repère : dissolution max(1 ; 1/m) % (m en g) ; dilution 0,4 % + 100 × 0,04 / V<sub>fille</sub> %.</td><td>Le repère est affiché à l'élève avant son jugement ; deux essais, puis le raisonnement est donné.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section id="difficultes" aria-labelledby="h-difficultes">
+      <h2 id="h-difficultes">Difficultés fréquentes et réponses de la page</h2>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th scope="col">Obstacle attendu</th><th scope="col">Comment il se manifeste</th><th scope="col">Ce que fait la page</th></tr></thead>
+          <tbody>
+            <tr><td>Conversions mL ↔ L, g ↔ mg</td><td>Résultat faux d'un facteur 1000</td><td>Diagnostic explicite ; prévision relue en phase Valider.</td></tr>
+            <tr><td>Confondre volume d'eau et volume de solution</td><td>Choix d'une éprouvette, eau mesurée puis solide ajouté</td><td>Matériel refusé avec sa raison ; dans le protocole, le solvant n'est pas dosé.</td></tr>
+            <tr><td>Rinçage de la coupelle, de l'entonnoir, de la pipette</td><td>Concentration obtenue trop faible</td><td>Conséquence chiffrée ; cause listée après le jugement de l'élève.</td></tr>
+            <tr><td>Parallaxe, dépassement du trait de jauge</td><td>Volume faussé ; fiole à refaire</td><td>Refus du réglage avec l'œil mal placé ; « Refaire la préparation » conserve les erreurs relevées.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="acces" aria-labelledby="h-acces">
+      <h2 id="h-acces">Accessibilité et mise en œuvre</h2>
+      <p>Vérifié : commandes natives accessibles au clavier, cibles de 44 px, information jamais portée par la couleur seule, mode clair et sombre, pas de défilement horizontal à 390 px, aucune ressource externe.</p>
+      <p class="note"><b>Ce qui n'a pas été fait :</b> test avec un lecteur d'écran, passage en classe, test sur appareils réels. Les textes saisis par l'élève ne sont pas conservés si la page est rechargée : le carnet doit être copié ou imprimé avant de quitter. Les schémas de la paillasse sont encore ceux de la page d'origine ; leur remplacement par la gamme Verrerie du site est prévu dans une pull request séparée.</p>
+      <p>Pistes de mise en œuvre (suggestions, à adapter) :</p>
+      <ul class="plain">
+        <li>Même situation pour toute la classe avec « Copier le lien de cette situation » (<code>#sit=…</code>) : comparer les carnets. La situation est codée dans le lien, un élève curieux peut en retrouver les valeurs.</li>
+        <li>En binôme : l'un manipule, l'autre suit la fiche de gestes de la paillasse.</li>
+        <li>Avant la séance réelle, comme préparation à la préparation d'une solution au laboratoire.</li>
+      </ul>
+    </section>
+
+    <section id="limites" aria-labelledby="h-limites">
+      <h2 id="h-limites">Limites du modèle et prolongements</h2>
+      <p>Limites à dire aux élèves :</p>
+      <ul class="plain">
+        <li>La « concentration réellement obtenue » est calculée par la simulation d'après les gestes de l'élève ; au laboratoire, elle se mesurerait.</li>
+        <li>Les solubilités sont des valeurs arrondies, à titre indicatif ; le volume du solide dissous n'est pas modélisé.</li>
+        <li>Les tolérances du repère sont celles de la simulation, pas celles de la verrerie de classe A.</li>
+        <li>Le classement par étoiles de l'ancien bilan est supprimé au profit d'un jugement de l'écart ; les nombres d'erreurs par phase figurent dans le carnet.</li>
+      </ul>
+      <p>Prolongements possibles :</p>
+      <ul class="plain">
+        <li>Échelle de teintes réalisée au laboratoire à partir d'une solution mère, puis comparaison avec une solution inconnue.</li>
+        <li>Lien avec le titrage (Première spécialité) : la préparation de la solution étalon.</li>
+      </ul>
+    </section>
+
+    <section id="sources" aria-labelledby="h-sources">
+      <h2 id="h-sources">Sources</h2>
+      <p class="note"><span class="verify">À valider</span> : la formulation de la problématique, les intervalles de prévision, le texte du repère et de la conclusion, et la durée. Les capacités citées sont celles annoncées par la page ; les compétences APP, ANA, RÉA, VAL, COM sont citées du préambule, vérifié sur les annexes de Seconde et de Première spécialité.</p>
+      <ul class="plain">
+        <li>Programme de physique-chimie, classe de Seconde générale et technologique, BO spécial n° 1 du 22 janvier 2019, ministère de l'Éducation nationale.</li>
+        <li><code>docs/specs/methode-scientifique.md</code> du dépôt.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <span>Simulabo PhCh · Espace enseignant · fiche rédigée le 29/11/2026</span>
+    <span class="noprint"><a href="../index.html">Toutes les fiches</a></span>
+  </footer>
+</div>
+<script>
+(function () {
+  var b = document.getElementById("print");
+  if (b) b.addEventListener("click", function () { window.print(); });
+  var closed = [];
+  window.addEventListener("beforeprint", function () {
+    closed = [].filter.call(document.querySelectorAll("details:not([open])"), function (d) { d.open = true; return true; });
+  });
+  window.addEventListener("afterprint", function () { closed.forEach(function (d) { d.open = false; }); closed = []; });
+})();
+</script>
+</body>
+</html>
