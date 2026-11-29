@@ -94,6 +94,7 @@ button{font:inherit;cursor:pointer}
 .phases li{flex:1;min-width:max-content;text-align:center;font-size:.78rem;padding:5px 8px;border-radius:99px;background:var(--card);border:1px solid var(--bd);color:var(--mut)}
 .phases li.done{background:var(--okbg);color:var(--ok);border-color:transparent}
 .phases li.on{background:var(--pri);color:var(--onpri);border-color:var(--pri);font-weight:700}
+.phases li{padding:0 6px}.phases li button{background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0 6px;min-height:44px}.phases li button:disabled{cursor:default;opacity:.65}.phases li button:focus-visible{outline:2px solid currentColor;outline-offset:-4px;border-radius:99px}
 /* matériel */
 fieldset{border:0;padding:0;margin:0 0 10px}legend{font-weight:600;font-size:.95rem;padding:0;margin-bottom:6px}
 .opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px}
@@ -124,9 +125,35 @@ fieldset.sec.cur{border:2px solid var(--pri);background:var(--pri2)}
 .sw i{display:inline-block;width:46px;height:30px;border-radius:6px;border:1px solid var(--bd)}
 .tbl2{border-collapse:collapse;font-size:.88rem}.tbl2 td,.tbl2 th{border:1px solid var(--bd);padding:4px 10px;text-align:left}
 .foot{margin-top:18px;font-size:.8rem;color:var(--mut)}
+/* Puces de compétence (APP · ANA · RÉA · VAL · COM) : neutres, le code est toujours suivi d'un verbe d'action */
+.comp{display:inline-block;padding:1px 9px;border:1px solid var(--bd);border-radius:999px;background:var(--card);color:var(--mut);font:600 12px/1.5 "IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;vertical-align:middle;white-space:nowrap}
+.comp abbr{text-decoration:none;font-weight:700;color:var(--tx)}
+.comps{margin:0 0 6px;display:flex;flex-wrap:wrap;gap:4px}
+@media(forced-colors:active){.comp{border-color:CanvasText}}
+/* tâches de la démarche */
+.blk{border-top:1px solid var(--bd);padding-top:10px;margin-top:12px}.blk.first{border-top:0;padding-top:0;margin-top:0}
+.blk[hidden]{display:none}
+textarea.txt{width:100%;min-height:5.5em;font:400 15px/1.5 "IBM Plex Sans",system-ui,sans-serif;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);resize:vertical}
+.doc{border:1px solid var(--bd);border-left:4px solid var(--pri);border-radius:8px;padding:10px 14px;background:var(--bg);white-space:pre-wrap;font-size:.9rem}
+.seg button[aria-pressed="true"]{background:var(--pri2);color:var(--pri);font-weight:700}
+.tblwrap{overflow-x:auto}
+.kn{border-collapse:collapse;width:100%;font-size:.9rem}.kn th,.kn td{border:1px solid var(--bd);padding:4px 8px;text-align:left;vertical-align:middle}
+.kn thead th{font-weight:600;color:var(--mut)}.kn th.r,.kn td.r{text-align:center;padding:0}.kn th.r{padding:4px 10px}
+.rad{display:flex;justify-content:center;align-items:center;min-width:44px;min-height:44px;cursor:pointer}.rad input{width:22px;height:22px;margin:0}
+.kn td.ret{white-space:nowrap;font-weight:600}
+.kn tr.ok td.ret{color:var(--ok)}.kn tr.ko td.ret{color:var(--bad)}
+.lst{margin:6px 0 0;padding-left:20px}.lst li{margin:2px 0}
+/* cibles d'au moins 44 px */
+.btn,.primary,.tab,.seg button,.act{min-height:44px}
+.opt{min-height:44px;align-items:center}
+.phases[tabindex]:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+#lab-panel:focus{outline:none}
+/* version papier du carnet */
+#printZone{display:none}
+@media print{body>*:not(#printZone){display:none!important}body{background:#fff!important}#printZone{display:block;color:#000;background:#fff;font:12pt/1.45 "IBM Plex Sans",system-ui,sans-serif}#printZone h1{font-size:18pt}#printZone h2{font-size:13pt;margin:14px 0 4px}}
 @media(max-width:820px){.grid2{grid-template-columns:1fr}.stick{position:static}.goals{grid-template-columns:1fr}}
 </style>
-<!-- bruit : sans objet : balance et verrerie d'un protocole : masses et volumes à respecter (tolérance de correction de 1 %), aucun capteur (voir docs/socle.md, « Bruit de mesure ») -->
+<!-- bruit : sans objet : balance et verrerie d'un protocole : masses et volumes à respecter (tolérance de correction de 1 %), aucun capteur ; la précision de la balance et de la pipette sert de repère à la tâche VAL, sans bruit aléatoire (voir docs/socle.md, « Bruit de mesure ») -->
 </head>
 <body>
 <div class="wrap">
@@ -148,6 +175,7 @@ fieldset.sec.cur{border:2px solid var(--pri);background:var(--pri2)}
   <div class="grid2">
    <div class="card stick"><div class="scene" id="proto-scene"></div><div class="cap" id="proto-cap" aria-live="polite"></div></div>
    <div class="card">
+    <div class="comps"><span class="comp" data-comp="app"><abbr title="S’approprier">APP</abbr> · Lire le protocole</span></div>
     <div class="kick">Étape <span id="ps-i">0</span> / <span id="ps-n">6</span></div>
     <div class="bar"><i id="ps-bar" style="width:0"></i></div>
     <h3 id="ps-title"></h3><p id="ps-detail" style="margin:4px 0"></p>
@@ -157,6 +185,7 @@ fieldset.sec.cur{border:2px solid var(--pri);background:var(--pri2)}
    </div>
   </div>
   <div class="card" style="margin-top:12px">
+   <div class="comps"><span class="comp" data-comp="ana"><abbr title="Analyser / Raisonner">ANA</abbr> · Ordonner un protocole</span></div>
    <div class="kick">À toi de jouer</div>
    <h3>Remets le protocole dans l’ordre</h3>
    <p class="mut" style="margin:0">Clique sur les étapes, l’une après l’autre, dans le bon ordre.</p>
@@ -184,15 +213,17 @@ fieldset.sec.cur{border:2px solid var(--pri);background:var(--pri2)}
  <!-- ===== LABORATOIRE ===== -->
  <section id="p-lab" hidden>
   <div class="seg" id="lab-seg"><button class="on" data-k="diss">Préparer par dissolution</button><button data-k="dil">Préparer par dilution</button></div>
-  <ol class="phases" id="lab-phases"></ol>
+  <ol class="phases" id="lab-phases" aria-label="Étapes du laboratoire"></ol>
   <div class="grid2">
    <div class="card stick"><div class="scene" id="lab-scene"></div><div class="cap" id="lab-cap" aria-live="polite"></div></div>
-   <div class="card" id="lab-panel"></div>
+   <div class="card" id="lab-panel" tabindex="-1"></div>
   </div>
  </section>
 
  <p class="foot">Capacités exigibles visées (programme de physique-chimie de seconde, BO spécial n° 1 du 22 janvier 2019) : déterminer la valeur de la concentration en masse d’un soluté à partir du mode opératoire de préparation d’une solution par dissolution ou par dilution ; choisir et utiliser la verrerie adaptée pour préparer une solution par dissolution ou par dilution.</p>
 </div>
+
+<div id="printZone" aria-hidden="true"></div>
 
 <script>
 'use strict';
@@ -208,6 +239,16 @@ const near=(x,y,tol=0.01)=>Math.abs(x-y)<=tol*Math.abs(y)+1e-9;
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const U='g·L⁻¹';
 const TM='C<sub>m,mère</sub>',TF='C<sub>m,fille</sub>',VM='V<sub>mère</sub>',VF='V<sub>fille</sub>';
+
+/* ====================== DÉMARCHE APP · ANA · RÉA · VAL · COM ====================== */
+/* Puces de compétence : neutres, toujours suivies d'un verbe d'action (spécification : docs/specs/methode-scientifique.md) */
+const COMP_NAME={app:'S’approprier',ana:'Analyser / Raisonner',rea:'Réaliser',val:'Valider',com:'Communiquer'};
+const COMP_CODE={app:'APP',ana:'ANA',rea:'RÉA',val:'VAL',com:'COM'};
+const comp=(c,v)=>`<span class="comp" data-comp="${c}"><abbr title="${COMP_NAME[c]}">${COMP_CODE[c]}</abbr> · ${v}</span>`;
+const comps=(...a)=>`<div class="comps">${a.map(x=>comp(x[0],x[1])).join('')}</div>`;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const plain=h=>String(h).replace(/<br\s*\/?>/g,' ').replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
+const CERT=['Je suis certain·e','Je suis assez sûr·e','Je devine'];
 
 /* progression (facultative, locale au navigateur) */
 const KEY='physimul-dissolution-dilution';
@@ -508,7 +549,7 @@ function exNew(){
  const inputHtml=e.kind==='num'
   ?`<div class="field"><span class="inp"><input id="ex-in" inputmode="decimal" autocomplete="off" placeholder="?" aria-label="Ta réponse"><span>${e.unit}</span></span><button class="primary" id="ex-ok">Valider</button></div>`
   :`<div class="opts" role="radiogroup" aria-label="Ta réponse"><label class="opt"><input type="radio" name="ex-c" value="1">Oui, c’est possible</label><label class="opt"><input type="radio" name="ex-c" value="0">Non, c’est impossible</label></div><div class="btnrow"><button class="primary" id="ex-ok">Valider</button></div>`;
- $('#ex-card').innerHTML=`<div class="kick">Exercice</div><p class="q">${e.q}</p>${inputHtml}<div class="btnrow"><button class="btn" id="ex-hint">💡 Indice</button><button class="btn" id="ex-sol">Voir la solution</button><button class="btn pri" id="ex-next">Exercice suivant ▶</button></div><div class="fb" id="ex-fb" aria-live="polite"></div>`;
+ $('#ex-card').innerHTML=`${e.kind==='choice'?comps(['ana','Estimer la faisabilité'],['rea','Calculer']):comps(['rea','Calculer'])}<div class="kick">Exercice</div><p class="q">${e.q}</p>${inputHtml}<div class="btnrow"><button class="btn" id="ex-hint">💡 Indice</button><button class="btn" id="ex-sol">Voir la solution</button><button class="btn pri" id="ex-next">Exercice suivant ▶</button></div><div class="fb" id="ex-fb" aria-live="polite"></div>`;
  const fb=(c,h)=>{const f=$('#ex-fb');f.className='fb '+c;f.innerHTML=h;};
  const finish=ok=>{
   if(ok&&!CX.done){CX.done=true;CX.streak++;prog.calc++;saveProg();}
@@ -543,48 +584,154 @@ function genDiss(){for(;;){
 }}
 function genDil(){return genDilParams();}
 
-const L={kind:'diss',task:null,proto:null,phase:1,stage:0,errs:{calc:0,mat:0,man:0},scene:null};
+const PH={APP:1,CALC:2,MAT:3,MAN:4,VAL:5,COM:6};
+const PHN=['Situation','Calculer','Matériel','Manipuler','Valider','Conclure'];
+const L={kind:'diss',task:null,proto:null,phase:1,reach:1,stage:0,errs:{calc:0,mat:0,man:0},scene:null,
+ ok:{calc:false,mat:false},app:{prob:'',kn:{}},prev:{idx:null,cert:null},calc:{},mat:[],judge:{say:null,tries:0,done:false},conc:''};
 const labHost=$('#lab-panel');
 const fbx=(id,c,h)=>{const f=$(id);if(f){f.className='fb '+c;f.innerHTML=h;}};
-function mission(){
+const infeas=()=>L.kind==='diss'&&!L.task.feasible;
+function missionTxt(){
  const t=L.task;
- if(L.kind==='diss')return `<div class="mission"><div class="kick">Mission</div>Prépare <b class="t">${fmt(t.V)} mL</b> de solution de ${t.solute.name} de concentration en masse <b class="t">C<sub>m</sub> = ${fmt(t.t)} ${U}</b>, par dissolution.</div>`;
- return `<div class="mission"><div class="kick">Mission</div>Prépare <b class="t">${fmt(t.Vf)} mL</b> de solution fille de ${t.dye.name} à <b class="t">${TF} = ${fmt(t.Cf)} ${U}</b>, à partir d’une solution mère à <b class="t">${TM} = ${fmt(t.Cm)} ${U}</b>.</div>`;
+ if(L.kind==='diss')return `Prépare <b class="t">${fmt(t.V)} mL</b> de solution de ${t.solute.name} de concentration en masse <b class="t">C<sub>m</sub> = ${fmt(t.t)} ${U}</b>, par dissolution.`;
+ return `Prépare <b class="t">${fmt(t.Vf)} mL</b> de solution fille de ${t.dye.name} à <b class="t">${TF} = ${fmt(t.Cf)} ${U}</b>, à partir d’une solution mère à <b class="t">${TM} = ${fmt(t.Cm)} ${U}</b>.`;
 }
-function labNew(){
- L.task=L.kind==='diss'?genDiss():genDil();
+const mission=()=>`<div class="mission"><div class="kick">Mission</div>${missionTxt()}</div>`;
+
+/* ---- lien de partage : rouvre la même situation (aucune donnée d'élève) ---- */
+function sitCode(){const t=L.task;return L.kind==='diss'?`d_${t.key}_${t.V}_${t.t}`:`l_${DYES.indexOf(t.dye)}_${t.Cm}_${t.F}_${t.Vf}`;}
+const sitLink=()=>location.href.split('#')[0]+'#sit='+sitCode();
+function parseSit(){
+ try{
+  const m=/^#sit=([dl])_(.+)$/.exec(location.hash);if(!m)return null;
+  const a=m[2].split('_');
+  if(m[1]==='d'){
+   const key=a[0],V=+a[1],t=+a[2],solute=SOLUTES[key];
+   if(!solute||a.length!==3||!FIOLES.includes(V)||!isFinite(t)||t<=0||t>1000)return null;
+   const mm=t*V/1000;if(!dec(mm,2)||mm<0.05)return null;
+   return {kind:'diss',task:{kind:'diss',solute,key,V,t,m:Math.round(mm*100)/100,feasible:t<=solute.sol}};
+  }
+  const dye=DYES[+a[0]],Cm=+a[1],F=+a[2],Vf=+a[3];
+  if(!dye||a.length!==4||!dye.Cm.includes(Cm)||![2,4,5,8,10,20,25,40,50,100].includes(F)||!FIOLES.includes(Vf))return null;
+  const Vm=Vf/F,Cf=Cm/F;if(!PIP.includes(Vm)||!dec(Cf,2))return null;
+  return {kind:'dil',task:{dye,Cm,Cf,Vf,Vm,F}};
+ }catch(e){return null;}
+}
+function clearSit(){try{if(location.hash)history.replaceState(null,'',location.href.split('#')[0]);}catch(e){}}
+
+/* ---- prévision (ANA) : intervalles à choisir, avec degré de certitude ---- */
+function prevOpts(){
+ const t=L.task;
+ if(L.kind==='diss')return {q:'Quelle masse m de soluté faudra-t-il peser ?',unit:'g',v:t.m,b:[0.1,1,10,100],opts:['m &lt; 0,1 g','0,1 g ≤ m &lt; 1 g','1 g ≤ m &lt; 10 g','10 g ≤ m &lt; 100 g','m ≥ 100 g']};
+ return {q:`Quel volume ${VM} de solution mère faudra-t-il prélever ?`,unit:'mL',v:t.Vm,b:[3,12],opts:['V &lt; 3 mL','3 mL ≤ V &lt; 12 mL','V ≥ 12 mL']};
+}
+const prevIdx=(P,v)=>{let i=0;while(i<P.b.length&&v>=P.b[i])i++;return i;};
+/* relecture de la prévision (VAL) : reprise mot pour mot de ce que l'élève a choisi */
+function relText(){
+ const P=prevOpts();
+ if(L.prev.idx===null)return {h:'Tu n’as pas fait de prévision à l’étape <b>Situation</b> : pense à estimer l’ordre de grandeur avant de calculer, c’est un bon réflexe pour repérer une erreur de calcul.',ok:null};
+ const good=L.prev.idx===prevIdx(P,P.v),c=L.prev.cert,cs=c===null?'certitude non indiquée':CERT[c].toLowerCase();
+ let s=`Tu avais prévu : « <b>${P.opts[L.prev.idx]}</b> » (${cs}). Ton calcul donne <b>${fmt(P.v)} ${P.unit}</b> : ta prévision ${good?'est <b>compatible</b> avec ce résultat':'n’est <b>pas compatible</b> avec ce résultat'}. `;
+ if(good)s+=c===2?'Tu as bien estimé, même en hésitant.':'Ton estimation de l’ordre de grandeur était fiable.';
+ else s+=c===0?'Tu étais certain·e : cherche d’où vient l’écart (conversion mL ↔ L, formule, ordre de grandeur).':'Compare toujours ton résultat à une estimation rapide : elle permet de repérer une erreur de calcul.';
+ return {h:s,ok:good};
+}
+
+function labNew(sit){
+ if(sit&&sit.task){L.kind=sit.kind;L.task=sit.task;}
+ else{L.task=L.kind==='diss'?genDiss():genDil();clearSit();}
+ $$('#lab-seg button').forEach(x=>{const on=x.dataset.k===L.kind;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on);});
  L.proto=L.kind==='diss'?protoDiss(L.task):protoDil(L.task);
- L.phase=1;L.stage=0;L.errs={calc:0,mat:0,man:0};
+ L.phase=1;L.reach=1;L.stage=0;L.errs={calc:0,mat:0,man:0};L.ok={calc:false,mat:false};L.app={prob:'',kn:{}};L.prev={idx:null,cert:null};L.calc={};L.mat=[];L.judge={say:null,tries:0,done:false};L.conc='';
+ B=null;clearTimeout(bTimer);
  L.scene=createScene($('#lab-scene'),'l',L.kind);L.scene.render(L.proto.state(0));
  $('#lab-cap').textContent='';
- labRender();
+ labRender(false);
 }
-function labRender(){
- $('#lab-phases').innerHTML=['Calculer','Choisir le matériel','Manipuler','Bilan'].map((n,i)=>`<li class="${L.phase===i+1?'on':L.phase>i+1?'done':''}">${i+1}. ${n}</li>`).join('');
- [labCalc,labMat,labMan,labBilan][L.phase-1]();
+function labRender(focus,mode){
+ $('#lab-phases').innerHTML=PHN.map((n,i)=>{const p=i+1,off=p>L.reach||(infeas()&&p>PH.CALC&&p<PH.COM);
+  return `<li class="${L.phase===p?'on':L.phase>p?'done':''}"><button type="button" data-ph="${p}"${off?' disabled':''}${L.phase===p?' aria-current="step"':''}>${p}. ${n}</button></li>`;}).join('');
+ [labApp,labCalc,labMat,()=>labMan(mode),labVal,labCom][L.phase-1]();
+ if(focus)labHost.focus();
 }
-function labGo(ph){L.phase=ph;labRender();}
-$('#lab-seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;L.kind=b.dataset.k;$$('#lab-seg button').forEach(x=>x.classList.toggle('on',x===b));labNew();});
+function labGo(ph,mode){L.phase=ph;L.reach=Math.max(L.reach,ph);labRender(true,mode);}
+$('#lab-seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;L.kind=b.dataset.k;labNew();});
+$('#lab-phases').addEventListener('click',e=>{const b=e.target.closest('button[data-ph]');if(!b||b.disabled)return;labGo(+b.dataset.ph,'resume');});
 
-/* --- phase 1 : calculs --- */
-function labCalc(){
+/* --- phase 1 : situation (APP) et prévision (ANA) --- */
+function labApp(){
+ const t=L.task,D=L.kind==='diss',P=prevOpts();
+ const kn=D?[['V','V (volume de la solution à préparer)','d'],['C','C<sub>m</sub> (concentration en masse visée)','d'],['m','m (masse de soluté à peser)','c']]
+  :[['Cm','C<sub>m,mère</sub> (concentration de la solution mère)','d'],['Cf','C<sub>m,fille</sub> (concentration visée)','d'],['Vf','V<sub>fille</sub> (volume de solution à préparer)','d'],['Vm','V<sub>mère</sub> (volume de solution mère à prélever)','c']];
+ const poss=D?`Quelle masse de soluté faut-il peser, et avec quel matériel, pour préparer ${fmt(t.V)} mL de solution de ${t.solute.name} à ${fmt(t.t)} ${U} ?`
+  :`Quel volume de solution mère faut-il prélever, et avec quel matériel, pour préparer ${fmt(t.Vf)} mL de solution fille à ${fmt(t.Cf)} ${U} à partir d’une solution mère à ${fmt(t.Cm)} ${U} ?`;
+ labHost.innerHTML=`${mission()}
+ <div class="blk first">${comps(['app','Reformuler la problématique'])}
+  <label for="app-prob"><b>Avec tes mots, quelle question dois-tu résoudre ?</b></label>
+  <textarea class="txt" id="app-prob" rows="3" placeholder="Écris ta question en une phrase…">${esc(L.app.prob)}</textarea>
+  <details style="margin-top:6px"><summary>Voir une formulation possible</summary><p class="mut" style="margin:6px 0 0">${poss}</p></details></div>
+ <div class="blk">${comps(['app','Repérer les données'])}
+  <p style="margin:0 0 6px"><b>Pour chaque grandeur : est-ce une donnée de l’énoncé ou une grandeur à trouver ?</b></p>
+  <div class="tblwrap"><table class="kn"><caption class="sr">Classer les grandeurs : donnée ou à trouver</caption>
+   <thead><tr><th scope="col">Grandeur</th><th scope="col" class="r">Donnée</th><th scope="col" class="r">À trouver</th><th scope="col">Retour</th></tr></thead>
+   <tbody>${kn.map(k=>`<tr data-q="${k[0]}"><th scope="row" style="font-weight:400">${k[1]}</th><td class="r"><label class="rad"><input type="radio" name="kn-${k[0]}" value="d" aria-label="${esc(plain(k[1]))} : donnée"></label></td><td class="r"><label class="rad"><input type="radio" name="kn-${k[0]}" value="c" aria-label="${esc(plain(k[1]))} : à trouver"></label></td><td class="ret" aria-live="polite"></td></tr>`).join('')}</tbody></table></div></div>
+ <div class="blk">${comps(['ana','Prévoir'])}
+  <p style="margin:0 0 6px"><b>Sans calculatrice, estime l’ordre de grandeur. ${P.q}</b></p>
+  <div class="opts" role="radiogroup" aria-label="Ma prévision">${P.opts.map((o,i)=>`<label class="opt"><input type="radio" name="prev" value="${i}"${L.prev.idx===i?' checked':''}>${o}</label>`).join('')}</div>
+  <p style="margin:10px 0 6px"><b>À quel point en es-tu sûr·e ?</b></p>
+  <div class="opts" role="radiogroup" aria-label="Ma certitude">${CERT.map((o,i)=>`<label class="opt"><input type="radio" name="cert" value="${i}"${L.prev.cert===i?' checked':''}>${o}</label>`).join('')}</div>
+  <div class="fb" id="fb-prev" aria-live="polite"></div>
+  <p class="mut" style="margin:6px 0 0">Ta prévision ne sera pas corrigée maintenant : tu la retrouveras à l’étape <b>Valider</b>, face à ton résultat.</p></div>
+ <div class="btnrow"><button class="btn pri" id="go-calc">Passer au calcul ▶</button></div>`;
+ $('#app-prob').addEventListener('input',e=>{L.app.prob=e.target.value;});
+ const knRet=tr=>{const q=tr.dataset.q,r=kn.find(k=>k[0]===q),v=L.app.kn[q],c=tr.querySelector('.ret');
+  if(!v){c.textContent='';tr.className='';return;}
+  const ok=v===r[2];tr.className=ok?'ok':'ko';c.textContent=ok?'✓ '+(v==='d'?'donnée':'à trouver'):'✗ relis la mission';};
+ $$('.kn tbody tr').forEach(tr=>{
+  const v=L.app.kn[tr.dataset.q];if(v){tr.querySelector(`input[value="${v}"]`).checked=true;knRet(tr);}
+  $$('input',tr).forEach(i=>i.addEventListener('change',()=>{L.app.kn[tr.dataset.q]=i.value;knRet(tr);}));});
+ const sayPrev=()=>{if(L.prev.idx!==null)fbx('#fb-prev','info','Prévision enregistrée : <b>'+P.opts[L.prev.idx]+'</b>'+(L.prev.cert!==null?' ('+CERT[L.prev.cert].toLowerCase()+')':'')+'.');};
+ $$('input[name="prev"]').forEach(i=>i.addEventListener('change',()=>{L.prev.idx=+i.value;sayPrev();}));
+ $$('input[name="cert"]').forEach(i=>i.addEventListener('change',()=>{L.prev.cert=+i.value;sayPrev();}));
+ sayPrev();
+ $('#go-calc').onclick=()=>labGo(PH.CALC);
+}
+
+/* --- phase 2 : calculs (RÉA) --- */
+function calcDoneHtml(){
  const t=L.task;
  if(L.kind==='diss'){
+  if(!t.feasible)return `<p style="margin:6px 0">C<sub>m</sub> = ${fmt(t.t)} ${U} dépasse la solubilité du ${t.solute.name} (≈ ${fmt(t.solute.sol)} ${U}) : une telle solution ne peut pas exister. Dans ${fmt(t.V)} mL, on ne peut dissoudre au maximum que ${fmt(t.solute.sol*t.V/1000)} g.</p>`;
+  return `<p style="margin:6px 0">m = C<sub>m</sub> × V = ${fmt(t.t)} ${U} × ${fmt(t.V/1000)} L = <b>${fmt(t.m)} g</b><br>C<sub>m</sub> = ${fmt(t.t)} ${U} ≤ ${fmt(t.solute.sol)} ${U} : la concentration maximale n’est pas dépassée, la solution est réalisable.</p>`;
+ }
+ return `<p style="margin:6px 0">F = ${TM} / ${TF} = ${fmt(t.Cm)} / ${fmt(t.Cf)} = <b>${fmt(t.F)}</b><br>${VM} = ${VF} / F = ${fmt(t.Vf)} / ${fmt(t.F)} = <b>${fmt(t.Vm)} mL</b></p>`;
+}
+function relBlock(){return `<div class="blk">${comps(['val','Relire ma prévision'])}<p style="margin:0">${relText().h}</p></div>`;}
+function labCalc(){
+ const t=L.task;
+ if(L.ok.calc||(infeas()&&L.calc.feas===false)){
+  labHost.innerHTML=`${mission()}${comps(['rea','Calculer'])}${calcDoneHtml()}`+
+   (L.ok.calc?'<div class="btnrow"><button class="btn pri" id="go-mat">Choisir le matériel ▶</button></div>':`${relBlock()}<div class="btnrow"><button class="btn pri" id="go-com">Rédiger la conclusion ▶</button><button class="btn" id="go-new">Nouvelle situation</button></div>`);
+  if(L.ok.calc)$('#go-mat').onclick=()=>labGo(PH.MAT);
+  else{$('#go-com').onclick=()=>labGo(PH.COM);$('#go-new').onclick=()=>labNew();}
+  return;
+ }
+ if(L.kind==='diss'){
   labHost.innerHTML=`${mission()}<div class="data">Solubilité à 20 °C (valeurs arrondies) : chlorure de sodium ≈ 360 ${U} · sulfate de cuivre(II) pentahydraté ≈ 320 ${U} · permanganate de potassium ≈ 64 ${U}</div>
-  <p style="margin:6px 0"><b>Étape 1.</b> Quelle masse de soluté faut-il peser ?</p>
+  ${comps(['rea','Calculer'])}<p style="margin:6px 0"><b>Étape 1.</b> Quelle masse de soluté faut-il peser ?</p>
   <div class="field"><label for="in-m">m =</label><span class="inp"><input id="in-m" inputmode="decimal" autocomplete="off" placeholder="?"><span>g</span></span><button class="primary" id="ok-m">Valider</button></div>
   <div class="fb" id="fb-m" aria-live="polite"></div><div id="feas"></div>`;
   const check=()=>{const x=parseNum($('#in-m').value);if(isNaN(x)){fbx('#fb-m','info','Entre un nombre.');return;}
-   if(near(x,t.m,0.01)){fbx('#fb-m','ok',`<b>Exact.</b> m = C<sub>m</sub> × V = ${fmt(t.t)} ${U} × ${fmt(t.V/1000)} L = <b>${fmt(t.m)} g</b>`);$('#in-m').disabled=true;$('#ok-m').disabled=true;feasStage();}
+   if(near(x,t.m,0.01)){L.calc.m=x;fbx('#fb-m','ok',`<b>Exact.</b> m = C<sub>m</sub> × V = ${fmt(t.t)} ${U} × ${fmt(t.V/1000)} L = <b>${fmt(t.m)} g</b>`);$('#in-m').disabled=true;$('#ok-m').disabled=true;feasStage();}
    else{L.errs.calc++;fbx('#fb-m','ko',diag(x,t.m)||'Ce n’est pas la bonne masse. Rappel : C<sub>m</sub> = m / V, donc m = C<sub>m</sub> × V (V en litres).');}};
   $('#ok-m').onclick=check;$('#in-m').addEventListener('keydown',e=>{if(e.key==='Enter')check();});
  }else{
-  labHost.innerHTML=`${mission()}
+  labHost.innerHTML=`${mission()}${comps(['rea','Calculer'])}
   <p style="margin:6px 0"><b>Étape 1.</b> Quel est le facteur de dilution ?</p>
   <div class="field"><label for="in-f">F =</label><span class="inp"><input id="in-f" inputmode="decimal" autocomplete="off" placeholder="?"></span><button class="primary" id="ok-f">Valider</button></div>
   <div class="fb" id="fb-f" aria-live="polite"></div><div id="stage2"></div>`;
   const check=()=>{const x=parseNum($('#in-f').value);if(isNaN(x)){fbx('#fb-f','info','Entre un nombre.');return;}
-   if(near(x,t.F,0.01)){fbx('#fb-f','ok',`<b>Exact.</b> F = ${TM} / ${TF} = ${fmt(t.Cm)} / ${fmt(t.Cf)} = <b>${fmt(t.F)}</b>`);$('#in-f').disabled=true;$('#ok-f').disabled=true;volStage();}
+   if(near(x,t.F,0.01)){L.calc.F=x;fbx('#fb-f','ok',`<b>Exact.</b> F = ${TM} / ${TF} = ${fmt(t.Cm)} / ${fmt(t.Cf)} = <b>${fmt(t.F)}</b>`);$('#in-f').disabled=true;$('#ok-f').disabled=true;volStage();}
    else{L.errs.calc++;fbx('#fb-f','ko',diag(x,t.F)||`Ce n’est pas la bonne valeur. Rappel : F = ${TM} / ${TF}.`);}};
   $('#ok-f').onclick=check;$('#in-f').addEventListener('keydown',e=>{if(e.key==='Enter')check();});
  }
@@ -594,26 +741,28 @@ function volStage(){
  $('#stage2').innerHTML=`<p style="margin:10px 0 6px"><b>Étape 2.</b> Quel volume de solution mère faut-il prélever ?</p>
  <div class="field"><label for="in-v">${VM} =</label><span class="inp"><input id="in-v" inputmode="decimal" autocomplete="off" placeholder="?"><span>mL</span></span><button class="primary" id="ok-v">Valider</button></div><div class="fb" id="fb-v" aria-live="polite"></div>`;
  const check=()=>{const x=parseNum($('#in-v').value);if(isNaN(x)){fbx('#fb-v','info','Entre un nombre.');return;}
-  if(near(x,t.Vm,0.01)){fbx('#fb-v','ok',`<b>Exact.</b> ${VM} = ${VF} / F = ${fmt(t.Vf)} / ${fmt(t.F)} = <b>${fmt(t.Vm)} mL</b>`);$('#in-v').disabled=true;$('#ok-v').disabled=true;
-   $('#stage2').insertAdjacentHTML('beforeend','<div class="btnrow"><button class="btn pri" id="go-mat">Choisir le matériel ▶</button></div>');$('#go-mat').onclick=()=>labGo(2);}
+  if(near(x,t.Vm,0.01)){L.calc.Vm=x;L.ok.calc=true;fbx('#fb-v','ok',`<b>Exact.</b> ${VM} = ${VF} / F = ${fmt(t.Vf)} / ${fmt(t.F)} = <b>${fmt(t.Vm)} mL</b>`);$('#in-v').disabled=true;$('#ok-v').disabled=true;
+   $('#stage2').insertAdjacentHTML('beforeend','<div class="btnrow"><button class="btn pri" id="go-mat">Choisir le matériel ▶</button></div>');$('#go-mat').onclick=()=>labGo(PH.MAT);}
   else{L.errs.calc++;fbx('#fb-v','ko',diag(x,t.Vm)||`Ce n’est pas la bonne valeur. Rappel : ${VM} = ${VF} / F.`);}};
  $('#ok-v').onclick=check;$('#in-v').addEventListener('keydown',e=>{if(e.key==='Enter')check();});
  $('#in-v').focus();
 }
 function feasStage(){
  const t=L.task;
- $('#feas').innerHTML=`<p style="margin:10px 0 6px"><b>Étape 2.</b> Cette solution est-elle réalisable ? Compare la concentration visée à la solubilité.</p>
- <div class="opts"><label class="opt"><input type="radio" name="fe" value="1">Oui, réalisable</label><label class="opt"><input type="radio" name="fe" value="0">Non, impossible</label></div>
- <div class="btnrow"><button class="primary" id="ok-fe">Valider</button></div><div class="fb" id="fb-fe" aria-live="polite"></div>`;
+ $('#feas').innerHTML=`<div class="blk">${comps(['ana','Estimer la faisabilité'])}<p style="margin:0 0 6px"><b>Étape 2.</b> Cette solution est-elle réalisable ? Compare la concentration visée à la solubilité.</p>
+ <div class="opts" role="radiogroup" aria-label="Réalisable ou non"><label class="opt"><input type="radio" name="fe" value="1">Oui, réalisable</label><label class="opt"><input type="radio" name="fe" value="0">Non, impossible</label></div>
+ <div class="btnrow"><button class="primary" id="ok-fe">Valider</button></div><div class="fb" id="fb-fe" aria-live="polite"></div></div>`;
  $('#ok-fe').onclick=()=>{
   const c=document.querySelector('input[name="fe"]:checked');if(!c){fbx('#fb-fe','info','Choisis une réponse.');return;}
   const say=c.value==='1',s=t.solute.sol;
   if(say===t.feasible){
-   $('#ok-fe').disabled=true;
-   if(t.feasible){fbx('#fb-fe','ok',`<b>Oui.</b> C<sub>m</sub> = ${fmt(t.t)} ${U} ≤ ${fmt(s)} ${U} : la concentration maximale n’est pas dépassée.`);
-    $('#feas').insertAdjacentHTML('beforeend','<div class="btnrow"><button class="btn pri" id="go-mat">Choisir le matériel ▶</button></div>');$('#go-mat').onclick=()=>labGo(2);}
+   $('#ok-fe').disabled=true;L.calc.feas=t.feasible;
+   if(t.feasible){L.ok.calc=true;fbx('#fb-fe','ok',`<b>Oui.</b> C<sub>m</sub> = ${fmt(t.t)} ${U} ≤ ${fmt(s)} ${U} : la concentration maximale n’est pas dépassée.`);
+    $('#feas').insertAdjacentHTML('beforeend','<div class="btnrow"><button class="btn pri" id="go-mat">Choisir le matériel ▶</button></div>');$('#go-mat').onclick=()=>labGo(PH.MAT);}
    else{fbx('#fb-fe','ok',`<b>Bien vu !</b> C<sub>m</sub> = ${fmt(t.t)} ${U} dépasse la solubilité (≈ ${fmt(s)} ${U}) : une telle solution ne peut pas exister. Dans ${fmt(t.V)} mL, on ne peut dissoudre au maximum que ${fmt(s*t.V/1000)} g.`);
-    $('#feas').insertAdjacentHTML('beforeend','<div class="btnrow"><button class="btn pri" id="go-new">Nouvelle situation ▶</button></div>');$('#go-new').onclick=labNew;}
+    $('#feas').insertAdjacentHTML('beforeend',`${relBlock()}<div class="btnrow"><button class="btn pri" id="go-com">Rédiger la conclusion ▶</button><button class="btn" id="go-new">Nouvelle situation</button></div>`);
+    $('#go-com').onclick=()=>labGo(PH.COM);$('#go-new').onclick=()=>labNew();
+    $$('#lab-phases button').forEach(b=>{const p=+b.dataset.ph;if(p>PH.CALC&&p<PH.COM)b.disabled=true;});}
   }else{L.errs.calc++;fbx('#fb-fe','ko',`Compare C<sub>m</sub> = ${fmt(t.t)} ${U} à la solubilité du ${t.solute.name} (≈ ${fmt(s)} ${U}).`);}
  };
 }
@@ -670,7 +819,8 @@ function matGroups(){
 }
 function labMat(){
  const groups=matGroups();
- labHost.innerHTML=`${mission()}`+groups.map((g,gi)=>`<fieldset><legend>${g.title}</legend><div class="opts">${g.opts.map((o,oi)=>`<label class="opt"><input type="${g.type==='radio'?'radio':'checkbox'}" name="g${gi}" data-g="${gi}" data-o="${oi}">${o.label}</label>`).join('')}</div></fieldset>`).join('')+
+ if(L.ok.mat){labHost.innerHTML=`${mission()}${comps(['ana','Choisir le matériel'])}<p style="margin:6px 0"><b>Matériel validé :</b></p><ul class="lst">${L.mat.map(x=>`<li>${x}</li>`).join('')}</ul><div class="btnrow"><button class="btn pri" id="go-man">Manipuler ▶</button></div>`;$('#go-man').onclick=()=>labGo(PH.MAN,'resume');return;}
+ labHost.innerHTML=`${mission()}${comps(['ana','Choisir le matériel'])}`+groups.map((g,gi)=>`<fieldset><legend>${g.title}</legend><div class="opts">${g.opts.map((o,oi)=>`<label class="opt"><input type="${g.type==='radio'?'radio':'checkbox'}" name="g${gi}" data-g="${gi}" data-o="${oi}">${o.label}</label>`).join('')}</div></fieldset>`).join('')+
   `<div class="btnrow"><button class="primary" id="ok-mat">Valider mon choix</button></div><div class="fb" id="fb-mat" aria-live="polite"></div>`;
  $('#ok-mat').onclick=()=>{
   const problems=[];
@@ -686,8 +836,8 @@ function labMat(){
    }
   });
   if(problems.length){L.errs.mat++;fbx('#fb-mat','ko','<b>À revoir :</b><ul style="margin:4px 0 0;padding-left:20px">'+problems.map(p=>`<li>${p}</li>`).join('')+'</ul>');}
-  else{fbx('#fb-mat','ok','<b>Matériel complet et adapté.</b> Tu peux passer à la manipulation.');$('#ok-mat').disabled=true;
-   $('#fb-mat').insertAdjacentHTML('afterend','<div class="btnrow"><button class="btn pri" id="go-man">Manipuler ▶</button></div>');$('#go-man').onclick=()=>labGo(3);}
+  else{fbx('#fb-mat','ok','<b>Matériel complet et adapté.</b> Tu peux passer à la manipulation.');$('#ok-mat').disabled=true;L.ok.mat=true;L.mat=groups.flatMap(g=>g.opts.filter(o=>o.ok).map(o=>o.label));
+   $('#fb-mat').insertAdjacentHTML('afterend','<div class="btnrow"><button class="btn pri" id="go-man">Manipuler ▶</button></div>');$('#go-man').onclick=()=>labGo(PH.MAN);}
  };
 }
 
@@ -876,7 +1026,7 @@ function bRender(){
  }else{
   const S=sections(),cur=S.findIndex(s=>!s.done);
   h+=S.map((s,i)=>s.done?`<div class="sec sdone"><span aria-hidden="true">✓</span> <b>${s.title}</b> · ${s.summary}</div>`:`<fieldset class="sec${i===cur?' cur':''}"><legend>${s.title}</legend>${s.html}</fieldset>`).join('');
-  if(B.fl.label)h+=`<div class="btnrow"><button type="button" class="btn pri" data-a="finish">Voir le bilan ▶</button></div>`;
+  if(B.fl.label)h+=`<div class="btnrow"><button type="button" class="btn pri" data-a="finish">Valider mon résultat ▶</button></div>`;
  }
  host.innerHTML=h;
  if(key){const p=key.split('|'),n=host.querySelector('[data-a="'+p[0]+'"]'+(p[1]?'[data-v="'+p[1]+'"]':'')+':not(:disabled)');if(n)n.focus();}
@@ -955,7 +1105,7 @@ BA.label=()=>{const F=B.fl,D=B.kind==='diss';
  const ref=D?B.bal.mRec/(B.Vf/1000):L.task.Cm*L.task.Vm/L.task.Vf;
  if(!near(x,ref,0.015)){bErr('etiquette','Ce n’est pas la bonne valeur. '+(D?'Calcule C<sub>m</sub> = m / V avec la masse que tu as <b>réellement</b> pesée ('+fmt(B.bal.mRec)+' g) et le volume de la fiole ('+fmt(B.Vf/1000)+' L).':'Utilise '+TF+' = '+TM+' × '+VM+' / '+VF+'.'));return;}
  F.label=true;F.cm=x;bsay('ok','<b>✓ Fiole étiquetée</b> : « '+(D?L.task.solute.name:L.task.dye.name)+', C<sub>m</sub> = '+fmt(x)+' '+U+' ».');};
-BA.finish=()=>{labGo(4);};
+BA.finish=()=>{labGo(PH.VAL);};
 BA.redo=()=>{benchNew(true);bsay('info','On recommence : la solution ratée est jetée dans le récipient de récupération. Tu gardes ta blouse et tes lunettes.');};
 
 /* dilution : bécher, pipette jaugée, propipette (A, S, E) */
@@ -1003,9 +1153,9 @@ BA.piWait=()=>{const P=B.pi;P.waited=true;P.done=true;P.loc='rest';P.bulb=false;
 BA.piBlow=()=>bErr('souffle','On ne souffle pas dans une pipette jaugée : elle est étalonnée pour s’écouler librement, et la goutte restée dans la pointe fait partie du volume prévu.');
 
 /* ---- phase 3 : mise en place ---- */
-function labMan(){
- benchNew(false);
- labHost.innerHTML=`${mission()}<div id="bench"><p class="mut" style="margin:0 0 8px">Tu es à la paillasse : <b>agis sur le matériel</b>, dans l’ordre du protocole. Le schéma à gauche montre ce que tu fais ; les erreurs ont des conséquences sur ta solution.</p><div id="bpanel"></div></div>`;
+function labMan(mode){
+ if(mode!=='resume'||!B)benchNew(mode===true);
+ labHost.innerHTML=`${mission()}${comps(['rea','Manipuler'])}<div id="bench"><p class="mut" style="margin:0 0 8px">Tu es à la paillasse : <b>agis sur le matériel</b>, dans l’ordre du protocole. Le schéma à gauche montre ce que tu fais ; les erreurs ont des conséquences sur ta solution.</p><div id="bpanel"></div></div>`;
  const bench=$('#bench');
  bench.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=BA[b.dataset.a];if(f){f(b.dataset.v);bRender();}});
  bench.addEventListener('input',e=>{if(e.target.id==='b-cm')B.cmIn=e.target.value;});
@@ -1014,32 +1164,122 @@ function labMan(){
  bRender();
 }
 
-/* --- phase 4 : bilan --- */
-function labBilan(){
- const t=L.task,e=L.errs,F=B.fl,tot=e.calc+e.mat+e.man,st=tot<=1?'★★★':tot<=4?'★★☆':'★☆☆';
- const CAUSES={plateau:'produit posé sur le plateau',tare:'tare mal faite',pesee:'pesée hors tolérance',bouchon:'fiole agitée ou retournée sans bouchon',chauffe:'verrerie jaugée chauffée',trait:'trait de jauge dépassé',parallaxe:'œil mal placé (parallaxe)',etiquette:'concentration mal calculée',stock:'pipette plongée dans le flacon',poire:'liquide dans la propipette',attente:'pipette retirée trop tôt',rincage:'pipette non rincée',souffle:'souffle dans la pipette jaugée'};
- const sins=Object.keys(B.sins).map(k=>`${CAUSES[k]||k}${B.sins[k]>1?' ×'+B.sins[k]:''}`);
- let res='',sw='';
- if(L.kind==='diss'){
-  const m=B.bal.mRec,real=F.mIn/(B.Vf/1000),ecart=(real-t.t)/t.t*100;
-  res=`<p style="margin:6px 0">Masse notée : <b>${fmt(m)} g</b> de ${t.solute.name} (visée : ${fmt(t.m)} g) pour <b>${fmt(t.V)} mL</b> de solution.<br>C<sub>m</sub> = m / V = ${fmt(m)} g / ${fmt(t.V/1000)} L = <b>${fmt(F.cm)} ${U}</b> (visée : ${fmt(t.t)} ${U}) ✓</p>
-  <p class="mut" style="margin:4px 0">Concentration réellement obtenue : ${fmt(Math.round(real*10)/10)} ${U}, soit un écart de ${fmt(Math.round(Math.abs(ecart)*10)/10)} % avec la valeur visée${Math.abs(ecart)>1?' (du solide est resté sur le matériel ou la pesée est approximative)':''}.</p>`;
-  prog.labDiss=true;
- }else{
-  const op=c=>clamp(0.92*Math.sqrt(c/t.Cm),0.07,0.95),real=F.mIn/(t.Vf/1000),ecart=(real-t.Cf)/t.Cf*100;
-  sw=`<span class="sw"><i style="background:${t.dye.color};opacity:.92"></i>mère<br>${fmt(t.Cm)} ${U}</span><span class="sw">→</span><span class="sw"><i style="background:${t.dye.color};opacity:${op(real)}"></i>fille<br>${fmt(Math.round(real*100)/100)} ${U}</span>`;
-  res=`<p style="margin:6px 0">Tu as prélevé <b>${fmt(t.Vm)} mL</b> de solution mère et complété à <b>${fmt(t.Vf)} mL</b> :<br>${TF} = ${TM} × ${VM} / ${VF} = ${fmt(t.Cm)} × ${fmt(t.Vm)} / ${fmt(t.Vf)} = <b>${fmt(t.Cf)} ${U}</b> ✓<br>La solution a été diluée <b>${fmt(t.F)} fois</b>.</p>
-  <p class="mut" style="margin:4px 0">Concentration réellement obtenue : ${fmt(Math.round(real*100)/100)} ${U}, soit un écart de ${fmt(Math.round(Math.abs(ecart)*10)/10)} % avec la valeur visée.</p>${sw}`;
-  prog.labDil=true;
+/* --- phase 5 : validation (VAL) --- */
+const CAUSES={plateau:'produit posé sur le plateau',tare:'tare mal faite',pesee:'pesée hors tolérance',bouchon:'fiole agitée ou retournée sans bouchon',chauffe:'verrerie jaugée chauffée',trait:'trait de jauge dépassé',parallaxe:'œil mal placé (parallaxe)',etiquette:'concentration mal calculée',stock:'pipette plongée dans le flacon',poire:'liquide dans la propipette',attente:'pipette retirée trop tôt',rincage:'pipette non rincée',souffle:'souffle dans la pipette jaugée'};
+/* Concentration obtenue : pour la dilution, calculée à partir des grandeurs non arrondies (F.mIn est arrondi au mg, ce qui
+   fausserait l'écart pour de très petites masses). Repère : tolérances de la simulation, pas celles de la verrerie réelle. */
+function bilanNums(){
+ const t=L.task,F=B.fl,D=L.kind==='diss';
+ const vise=D?t.t:t.Cf,real=D?F.mIn/(B.Vf/1000):t.Cm*B.pi.vTr*B.pi.eff/t.Vf;
+ const ecart=(real-vise)/vise*100,rep=D?Math.max(1,1/t.m):0.4+100*TOLF/t.Vf;
+ return {D,vise,real,ecart,rep,ok:Math.abs(ecart)<=rep+1e-9};
+}
+const fmtE=x=>(x>0.049?'+':x<-0.049?'−':'')+fmt(Math.abs(x),1)+' %';
+const sinsList=()=>B?Object.keys(B.sins).map(k=>`${CAUSES[k]||k}${B.sins[k]>1?' ×'+B.sins[k]:''}`):[];
+function repereTxt(N){
+ const t=L.task;
+ return N.D?`balance au centigramme (±0,01 g) : la simulation tolère ±${fmt(N.rep,2)} % sur la masse pesée de ${fmt(t.m)} g`
+  :`pipette jaugée (±0,4 % sur le volume prélevé) et ajustement au trait de la fiole de ${fmt(t.Vf)} mL (±${fmt(TOLF)} mL, soit ±${fmt(100*TOLF/t.Vf,2)} %) : ±${fmt(N.rep,2)} % au total`;
+}
+function judgeText(N){
+ const ab=fmt(Math.abs(N.ecart),1),rp=fmt(N.rep,2);
+ return N.ok?`<b>Oui.</b> |écart| = ${ab} % ≤ ${rp} % (repère) : l’écart s’explique par la précision de la balance et de la verrerie. Ta préparation est conforme à ce que permet le matériel.`
+  :`<b>Non.</b> |écart| = ${ab} % &gt; ${rp} % (repère) : l’écart dépasse ce que la précision du matériel explique. Une erreur de manipulation est intervenue.`;
+}
+function labVal(){
+ if(!B||!B.fl.label){
+  labHost.innerHTML=`${mission()}<p style="margin:6px 0">Pour valider ton résultat, termine d’abord la manipulation, jusqu’à l’étiquette.</p><div class="btnrow"><button class="btn pri" id="go-man">Retourner à la manipulation ▶</button></div>`;
+  $('#go-man').onclick=()=>labGo(PH.MAN,'resume');return;
  }
- saveProg();
- const ge=gestes().map(g=>`<li>${g.ok?'✓':'✗'} ${g.l}</li>`).join('');
- labHost.innerHTML=`${mission()}<div class="kick">Bilan</div><div class="stars" aria-label="${st.split('★').length-1} étoiles sur 3">${st}</div>${res}
- <ul class="gestes" aria-label="Gestes réalisés" style="list-style:none">${ge}</ul>
- ${sins.length?`<p class="mut" style="margin:4px 0"><b>Erreurs de manipulation :</b> ${sins.join(' ; ')}.${B.redo?' Préparation recommencée '+B.redo+' fois.':''}</p>`:''}
- <table class="tbl2" style="margin:8px 0"><tr><th>Phase</th><th>Erreurs</th></tr><tr><td>Calculs</td><td>${e.calc}</td></tr><tr><td>Matériel</td><td>${e.mat}</td></tr><tr><td>Manipulation</td><td>${e.man}</td></tr></table>
- <div class="btnrow"><button class="btn pri" id="again">Nouvelle situation ▶</button></div>`;
- $('#again').onclick=labNew;
+ const t=L.task,F=B.fl,N=bilanNums(),D=N.D;
+ if(D)prog.labDiss=true;else prog.labDil=true;saveProg();
+ const m=B.bal&&B.bal.mRec;
+ const res=D?`<p style="margin:6px 0">Masse notée : <b>${fmt(m)} g</b> de ${t.solute.name} (visée : ${fmt(t.m)} g) pour <b>${fmt(t.V)} mL</b> de solution.<br>C<sub>m</sub> = m / V = ${fmt(m)} g / ${fmt(t.V/1000)} L = <b>${fmt(F.cm)} ${U}</b> sur l’étiquette (visée : ${fmt(t.t)} ${U}).</p>`
+  :`<p style="margin:6px 0">Tu as prélevé <b>${fmt(t.Vm)} mL</b> de solution mère et complété à <b>${fmt(t.Vf)} mL</b> :<br>${TF} = ${TM} × ${VM} / ${VF} = ${fmt(t.Cm)} × ${fmt(t.Vm)} / ${fmt(t.Vf)} = <b>${fmt(t.Cf)} ${U}</b> sur l’étiquette.<br>La solution a été diluée <b>${fmt(t.F)} fois</b>.</p>`;
+ const op=c=>clamp(0.92*Math.sqrt(c/t.Cm),0.07,0.95);
+ const sw=D?'':`<span class="sw"><i style="background:${t.dye.color};opacity:.92"></i>mère<br>${fmt(t.Cm)} ${U}</span><span class="sw">→</span><span class="sw"><i style="background:${t.dye.color};opacity:${op(N.real)}"></i>fille<br>${fmt(Math.round(N.real*100)/100)} ${U}</span>`;
+ const realTxt=fmt(Math.round(N.real*(D?10:100))/(D?10:100));
+ labHost.innerHTML=`${mission()}
+ <div class="blk first">${comps(['val','Relire ma prévision'])}<p style="margin:0">${relText().h}</p></div>
+ <div class="blk">${comps(['val','Juger un écart'])}${res}
+  <p style="margin:6px 0">Concentration réellement obtenue (calculée par la simulation d’après ce que tu as <b>réellement</b> fait) : <b>${realTxt} ${U}</b>, soit un écart de <b>${fmtE(N.ecart)}</b> avec la valeur visée (${fmt(N.vise)} ${U}).</p>${sw}
+  <div class="data">Repère : ${repereTxt(N)}. <span class="mut">(tolérances de la simulation, pas celles de la verrerie réelle)</span></div>
+  <fieldset><legend>Cet écart est-il compatible avec la précision de la balance et de la verrerie ?</legend>
+   <div class="opts" role="radiogroup" aria-label="Écart compatible ou non"><label class="opt"><input type="radio" name="jg" value="1">Oui, il s’explique par la précision du matériel</label><label class="opt"><input type="radio" name="jg" value="0">Non, une erreur est intervenue</label></div></fieldset>
+  <div class="btnrow"><button class="primary" id="ok-jg">Donner mon jugement</button></div>
+  <div class="fb" id="fb-jg" aria-live="polite"></div><div id="causes"></div></div>
+ <div class="btnrow"><button class="btn" id="go-redo">↻ Refaire la préparation</button><button class="btn" id="go-rc">Revoir le calcul</button><button class="btn pri" id="go-com">Conclure ▶</button></div>`;
+ const show=()=>{
+  const sins=sinsList(),jr=document.querySelector(`input[name="jg"][value="${L.judge.say?1:0}"]`);if(jr)jr.checked=true;
+  fbx('#fb-jg',L.judge.say===N.ok?'ok':'info',(L.judge.say===N.ok?'':'Ton jugement était différent ; voici le raisonnement. ')+judgeText(N));
+  $('#causes').innerHTML=sins.length?`<p style="margin:8px 0 0"><b>Gestes à reprendre :</b> ${sins.join(' ; ')}.${B.redo?' Préparation recommencée '+B.redo+' fois.':''}</p>`
+   :`<p style="margin:8px 0 0" class="mut">Aucune erreur de manipulation relevée.${N.ok?'':' Relis les étapes du protocole.'}</p>`;
+  $('#ok-jg').textContent='Modifier mon jugement';
+ };
+ $('#ok-jg').onclick=()=>{
+  const c=document.querySelector('input[name="jg"]:checked');if(!c){fbx('#fb-jg','info','Choisis une réponse.');return;}
+  const say=c.value==='1';L.judge.say=say;
+  if(say===N.ok){L.judge.done=true;show();return;}
+  L.judge.tries++;
+  if(L.judge.tries<2){fbx('#fb-jg','info',`Compare encore la valeur absolue de l’écart (${fmt(Math.abs(N.ecart),1)} %) au repère (±${fmt(N.rep,2)} %).`);return;}
+  L.judge.done=true;show();
+ };
+ if(L.judge.done)show();
+ $('#go-redo').onclick=()=>{L.judge={say:null,tries:0,done:false};labGo(PH.MAN,true);};
+ $('#go-rc').onclick=()=>labGo(PH.CALC);
+ $('#go-com').onclick=()=>labGo(PH.COM);
+}
+
+/* --- phase 6 : conclusion et carnet (COM) --- */
+function carnetSections(){
+ const t=L.task,D=L.kind==='diss',P=prevOpts(),S=[],done=B&&B.fl.label;
+ S.push(['Situation',plain(missionTxt())]);
+ S.push(['Problématique (formulée par moi)',L.app.prob.trim()||'(non renseignée)']);
+ S.push(['Prévision',L.prev.idx===null?'(non faite)':`${plain(P.opts[L.prev.idx])} — ${L.prev.cert===null?'certitude non indiquée':CERT[L.prev.cert].toLowerCase()}`]);
+ S.push(['Calcul',plain(calcDoneHtml().replace(/<br\s*\/?>/g,' ; '))]);
+ if(!infeas()){
+  S.push(['Matériel choisi',L.mat.length?L.mat.join(' ; '):'(choix non validé)']);
+  if(done){
+   S.push(['Mesures et manipulation',D?`Masse lue à la balance : ${fmt(B.bal.mRec)} g (visée : ${fmt(t.m)} g) ; fiole jaugée de ${fmt(t.V)} mL ; concentration écrite sur l’étiquette : ${fmt(B.fl.cm)} ${U}.`
+    :`Pipette jaugée de ${fmt(t.Vm)} mL (bas du ménisque au trait) ; fiole jaugée de ${fmt(t.Vf)} mL ; concentration écrite sur l’étiquette : ${fmt(B.fl.cm)} ${U}.`]);
+   const N=bilanNums();
+   S.push(['Validation',`${plain(relText().h)}\nConcentration obtenue : ${fmt(Math.round(N.real*(D?10:100))/(D?10:100))} ${U} (visée : ${fmt(N.vise)} ${U}), écart ${fmtE(N.ecart)}. Repère : ±${fmt(N.rep,2)} % (${repereTxt(N)}).\nMon jugement : ${L.judge.say===null?'(non donné)':L.judge.say?'écart compatible avec la précision du matériel':'écart trop grand, une erreur est intervenue'}${L.judge.done&&L.judge.say!==N.ok?' (corrigé après comparaison avec le repère)':''}.`]);
+  }else S.push(['Validation','(manipulation non terminée)']);
+ }else S.push(['Validation',plain(relText().h)]);
+ S.push(['Conclusion',L.conc.trim()||'(non rédigée)']);
+ const e=L.errs,sins=sinsList();
+ S.push(['Erreurs repérées',`calcul : ${e.calc} ; matériel : ${e.mat} ; manipulation : ${e.man}${sins.length?'. Gestes à reprendre : '+sins.join(' ; '):''}.`]);
+ return S;
+}
+const carnetTitle=()=>'Carnet de laboratoire : préparation d’une solution par '+(L.kind==='diss'?'dissolution':'dilution');
+const carnetText=()=>carnetTitle()+'\n\n'+carnetSections().map(s=>s[0]+' :\n'+s[1]).join('\n\n');
+const carnetHtml=()=>`<h1>${esc(carnetTitle())}</h1>`+carnetSections().map(s=>`<h2>${esc(s[0])}</h2><p>${esc(s[1]).replace(/\n/g,'<br>')}</p>`).join('');
+function copyText(txt,fb,okMsg){
+ const fallback=()=>{const f=$(fb);f.className='fb info';f.innerHTML='Copie automatique impossible ici : sélectionne le texte ci-dessous et copie-le (Ctrl+C).<textarea class="txt" id="cp-fb" readonly rows="6" aria-label="Texte à copier"></textarea>';const ta=$('#cp-fb');ta.value=txt;ta.focus();ta.select();};
+ try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(()=>fbx(fb,'ok',okMsg),fallback);return;}}catch(e){}
+ fallback();
+}
+function labCom(){
+ const D=L.kind==='diss',cons=infeas()?'Explique pourquoi cette solution ne peut pas être préparée, en t’appuyant sur la solubilité.'
+  :'Donne la concentration obtenue et compare-la à la valeur visée en t’appuyant sur le repère ; indique ce qui a pu faire varier ton résultat et ce que tu ferais pour l’améliorer.';
+ labHost.innerHTML=`${mission()}
+ <div class="blk first">${comps(['com','Conclure'])}
+  <label for="conc"><b>Rédige ta conclusion.</b> ${cons}</label>
+  <textarea class="txt" id="conc" rows="4" placeholder="Écris ta conclusion…">${esc(L.conc)}</textarea></div>
+ <div class="blk">${comps(['com','Présenter la démarche'])}
+  <p class="mut" style="margin:0 0 6px">Ton carnet reprend ta problématique, ta prévision, ton calcul, ton matériel, tes mesures, ton résultat et ta conclusion.</p>
+  <div class="doc" id="carnet" tabindex="0" role="region" aria-label="Aperçu du carnet de laboratoire"></div>
+  <div class="btnrow"><button class="btn pri" id="cp-carnet">Copier le carnet</button><button class="btn" id="pr-carnet">Imprimer le carnet</button><button class="btn" id="cp-lien">Copier le lien de cette situation</button></div>
+  <div class="fb" id="fb-cp" aria-live="polite"></div></div>
+ <div class="btnrow"><button class="btn" id="go-again">↺ Recommencer cette situation</button><button class="btn pri" id="go-new2">Nouvelle situation ▶</button></div>`;
+ const upd=()=>{$('#carnet').textContent=carnetText();};
+ upd();
+ $('#conc').addEventListener('input',e=>{L.conc=e.target.value;upd();});
+ $('#cp-carnet').onclick=()=>copyText(carnetText(),'#fb-cp','Carnet copié dans le presse-papiers.');
+ $('#cp-lien').onclick=()=>copyText(sitLink(),'#fb-cp','Lien copié : il rouvre la même situation (sans tes réponses).');
+ $('#pr-carnet').onclick=()=>{$('#printZone').innerHTML=carnetHtml();window.print();};
+ $('#go-again').onclick=()=>labNew({kind:L.kind,task:L.task});
+ $('#go-new2').onclick=()=>labNew();
 }
 
 /* ====================== INIT ====================== */
@@ -1048,8 +1288,10 @@ function showTab(t){
  $('#p-proto').hidden=t!=='proto';$('#p-calc').hidden=t!=='calc';$('#p-lab').hidden=t!=='lab';
 }
 $$('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.t)));
-refreshGoals();protoSwitch('diss');exNew();labNew();
-window.__sdd={L,prog,CX,PT,get B(){return B;},BA,bRender,labGo};
+const SIT0=parseSit();
+refreshGoals();protoSwitch('diss');exNew();labNew(SIT0);
+if(SIT0)showTab('lab');
+window.__sdd={L,prog,CX,PT,get B(){return B;},BA,bRender,labGo,PH,bilanNums,carnetText,sitCode,parseSit};
 </script>
 </body>
 </html>
