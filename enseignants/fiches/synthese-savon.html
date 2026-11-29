@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Synthèse d'un savon · fiche enseignant · Simulabo PhCh</title>
+<link rel="stylesheet" href="../../shared/fonts.css">
+<link rel="stylesheet" href="../enseignants.css">
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<div class="wrap">
+  <div class="topbar">
+    <a href="../index.html">← Espace enseignant</a>
+    <nav aria-label="Navigation">
+      <a href="../../sims/synthese-savon.html">Ouvrir la simulation</a>
+      <a href="../../index.html">Catalogue</a>
+    </nav>
+  </div>
+
+  <header class="head">
+    <p class="kicker">Fiche enseignant · Physique-chimie · Première spécialité</p>
+    <h1>Synthèse d'un savon : du montage à reflux au rendement</h1>
+    <p class="lead">À partir du protocole « TP14 : Synthèse d'un savon », l'élève reformule la problématique, repère les risques et les grandeurs, lit le protocole, monte et légende le chauffage à reflux en justifiant chaque élément, prévoit le rendement, réalise la synthèse (reflux, relargage, filtration, test moussant, pesée), calcule le rendement avec un tableau d'avancement en option, puis juge l'écart avec sa prévision et la dispersion de la balance avant de rédiger sa conclusion dans un carnet copiable et imprimable.</p>
+    <ul class="chips" aria-label="Repères">
+      <li>Première, enseignement de spécialité</li>
+      <li>Constitution et transformations de la matière · synthèses d'espèces chimiques organiques</li>
+      <li>55 à 60 min en tout (à confirmer en classe), les six tâches étant utilisables séparément</li>
+      <li>Ordinateur ou tablette, calculatrice, papier</li>
+    </ul>
+    <div class="actions">
+      <a class="btn primary" href="../../sims/synthese-savon.html">Ouvrir la simulation</a>
+      <button class="btn" type="button" id="print">Imprimer ou enregistrer en PDF</button>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="Sur cette page">
+    <p class="kicker">Sur cette page</p>
+    <ol>
+      <li><a href="#programme">Programme visé</a></li>
+      <li><a href="#deroule">Déroulé</a></li>
+      <li><a href="#competences">Couverture des compétences</a></li>
+      <li><a href="#reponses">Réponses attendues</a></li>
+      <li><a href="#difficultes">Difficultés fréquentes</a></li>
+      <li><a href="#acces">Accessibilité et mise en œuvre</a></li>
+      <li><a href="#limites">Limites et prolongements</a></li>
+      <li><a href="#sources">Sources</a></li>
+    </ol>
+  </nav>
+
+  <main id="contenu">
+    <section id="programme" aria-labelledby="h-programme">
+      <h2 id="h-programme">Programme visé</h2>
+      <p>Programme de physique-chimie de la classe de Première, enseignement de spécialité (BO spécial n° 1 du 22 janvier 2019), thème « Constitution et transformations de la matière », rubrique « Synthèses d'espèces chimiques organiques ». Le programme recommande de proposer la synthèse d'un composé solide et celle d'un composé liquide (l'ester et le savon sont cités en exemples) : le savon est ici le composé solide.</p>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th scope="col">Capacité exigible</th><th scope="col">Où dans l'activité</th></tr></thead>
+          <tbody>
+            <tr><td>Identifier, dans un protocole, les étapes de transformation des réactifs, d'isolement, de purification et d'analyse.</td><td>Tâche 2 (classer les six étapes) ; tâche 4 (réaliser les étapes)</td></tr>
+            <tr><td>Justifier, à partir des propriétés physico-chimiques des réactifs et produits, le choix de méthodes d'isolement ou d'analyse.</td><td>Tâche 2 (justifications) ; tâche 4 (relargage : solubilité et masse volumique ; test moussant)</td></tr>
+            <tr><td>Schématiser des dispositifs expérimentaux des étapes d'une synthèse et les légender.</td><td>Tâche 3 (montage à reflux légendé) ; tâche 4 (filtration sous vide légendée)</td></tr>
+            <tr><td>Mettre en œuvre un montage à reflux pour synthétiser une espèce chimique organique.</td><td>Tâche 3 (montage pas à pas, test « Et si on retirait… ? ») ; tâche 4 (chauffage à reflux)</td></tr>
+            <tr><td>Déterminer, à partir d'un protocole et de données expérimentales, le rendement d'une synthèse.</td><td>Tâche 5 (calculs, tableau d'avancement en option) ; tâche 6</td></tr>
+            <tr><td>Compétences de la démarche scientifique (préambule) : s'approprier, analyser / raisonner, réaliser, valider, communiquer.</td><td>Puces APP · ANA · RÉA · VAL · COM sur chaque tâche</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note"><span class="verify">À vérifier dans le BO</span> : les capacités ci-dessus ont été relevées dans l'annexe du programme de Première spécialité en ligne ; vérifier leur formulation exacte avant de les reprendre dans un document officiel.</p>
+    </section>
+
+    <section id="deroule" aria-labelledby="h-deroule">
+      <h2 id="h-deroule">Déroulé</h2>
+      <p>La page garde ses six tâches (onglets) et leur contenu : le protocole TP14, le montage étape par étape, la synthèse, le calcul du rendement et le tableau d'avancement en option. L'adaptation ajoute la problématique et le classement des grandeurs (tâche 1), la prévision « sans réfrigérant » (tâche 3), le jugement de la dispersion de la balance et la relecture de la prévision (tâche 6), un carnet imprimable et un bouton « Recommencer à zéro ». Les schémas sont désormais ceux de la gamme Verrerie du site. <b>Verrous conservés</b> (déjà présents, justifiés par la sécurité et la logique du TP) : la tâche 4 demande d'avoir choisi les précautions (tâche 1) et terminé le montage à reflux (tâche 3), car on ne manipule pas de soude concentrée sans avoir identifié les risques et le montage à reflux est celui qui sert. Les tâches 5 et 6 demandent au moins une pesée. <b>Aucun verrou ajouté.</b> Les autres tâches peuvent se faire dans n'importe quel ordre.</p>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th scope="col">Tâche</th><th scope="col">Compétence</th><th scope="col">Ce que fait l'élève</th><th scope="col">Trace attendue</th></tr></thead>
+          <tbody>
+            <tr><td>1 · Situation et sécurité : reformuler la problématique</td><td>APP</td><td>Écrit en une phrase la question à laquelle la synthèse doit répondre ; une liste de mots-clés l'aide à juger sa phrase.</td><td>Problématique enregistrée</td></tr>
+            <tr><td>1 · Classer les grandeurs</td><td>APP</td><td>Classe cinq grandeurs : donnée du protocole, à mesurer ou à calculer.</td><td>Classement juste (retour sur chaque erreur)</td></tr>
+            <tr><td>1 · Pictogrammes et précautions</td><td>APP, ANA</td><td>Associe les pictogrammes aux flacons (soude : corrosif ; éthanol : inflammable) ; coche les précautions utiles parmi des gestes dangereux proposés.</td><td>Précautions justes</td></tr>
+            <tr><td>2 · Le protocole</td><td>APP, ANA</td><td>Pour chacune des six étapes, choisit sa sorte (transformation, isolement, purification, analyse) et la phrase qui la justifie.</td><td>Classement et justifications justes</td></tr>
+            <tr><td>3 · Monter le dispositif</td><td>RÉA</td><td>Monte le dispositif de bas en haut en huit choix ; chaque mauvais choix donne la raison de son rejet.</td><td>Montage complet, chauffage possible</td></tr>
+            <tr><td>3 · Légender</td><td>APP</td><td>Associe les huit numéros du schéma à leur nom.</td><td>Légende juste</td></tr>
+            <tr><td>3 · Justifier chaque élément</td><td>ANA, COM</td><td>Répond à cinq questions sur le rôle du chauffage, de la pierre ponce, du reflux, de l'extrémité ouverte et de l'éthanol ; rédige une phrase sur le reflux, avec une liste de mots-clés.</td><td>Cinq réponses justes ; phrase rédigée</td></tr>
+            <tr><td>3 · Et si on retirait… ?</td><td>ANA, VAL</td><td>Prévoit ce que deviennent les vapeurs sans réfrigérant, puis teste (réfrigérant, pierre ponce, bouchon, sens de l'eau) et compare l'observation à sa prévision.</td><td>Prévision enregistrée et confrontée</td></tr>
+            <tr><td>4 · Réaliser la synthèse</td><td>RÉA, ANA</td><td>Prévoit un intervalle de rendement avec son degré de certitude ; règle les volumes et la durée de reflux ; verse dans l'eau salée (explique pourquoi le savon surnage) ; légende la filtration sous vide ; fait le test moussant (VAL : confronte l'observation à la propriété attendue) ; choisit l'état du savon (sec ou humide) et le pèse.</td><td>Prévision mémorisée ; tableau des pesées</td></tr>
+            <tr><td>5 · Rendement</td><td>RÉA, VAL</td><td>Calcule m(oléine), n(oléine), n(soude), le réactif limitant, x<sub>max</sub>, n<sub>th</sub>, n<sub>exp</sub> puis R ; utilise au choix le tableau d'avancement ; juge la plausibilité de R.</td><td>R juste ; jugement donné</td></tr>
+            <tr><td>6 · Bilan : relire la prévision</td><td>VAL</td><td>Relit sa prévision face à R (reprise mot pour mot) et explique en une phrase l'écart ou l'accord.</td><td>Phrase écrite dans le carnet</td></tr>
+            <tr><td>6 · Juger la dispersion</td><td>VAL</td><td>Après plusieurs pesées du même savon, convertit l'étendue des masses en écart de rendement ΔR, puis juge à partir de quel écart deux essais diffèrent vraiment ; lit l'application à ses propres essais.</td><td>ΔR juste ; jugement donné</td></tr>
+            <tr><td>6 · Interpréter l'écart à 100 %</td><td>VAL</td><td>Coche les causes d'un rendement inférieur à 100 % ; explique pourquoi on sèche le savon.</td><td>Causes justes</td></tr>
+            <tr><td>6 · Conclure, carnet</td><td>COM</td><td>Rédige sa conclusion (rendement, jugement, deux causes de perte, une amélioration) ; copie ou imprime le carnet.</td><td>Carnet : problématique, montage, prévisions, calculs, pesées, dispersion, conclusion</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="competences" aria-labelledby="h-competences">
+      <h2 id="h-competences">Couverture des compétences</h2>
+      <p>Lecture structurelle de la page, sans passage en classe.</p>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th scope="col">Compétence</th><th scope="col">Dans la page</th><th scope="col">À prévoir hors page</th></tr></thead>
+          <tbody>
+            <tr><td>APP · S'approprier</td><td>Tâche 1 : problématique reformulée, grandeurs classées, pictogrammes. Tâches 2 et 3 : lire le protocole, légender le montage ; tâche 4 : légender la filtration.</td><td>Faire schématiser le montage à reflux à la main avant de le monter.</td></tr>
+            <tr><td>ANA · Analyser / Raisonner</td><td>Choix des précautions ; sorte et justification des étapes ; justification de chaque élément du montage ; prévision « sans réfrigérant » ; prévision du rendement avec certitude ; raisonnement sur le relargage.</td><td>Faire proposer à l'oral une modification du protocole pour améliorer le rendement.</td></tr>
+            <tr><td>RÉA · Réaliser</td><td>Montage du dispositif, manipulations de la synthèse, pesée sur une balance bruitée, calculs du rendement.</td><td>Réaliser la synthèse au laboratoire réel (TP14).</td></tr>
+            <tr><td>VAL · Valider</td><td>« Et si on retirait… ? » (prévision confrontée) ; test moussant ; relecture de la prévision du rendement ; jugement de la dispersion de la balance ; causes d'un rendement inférieur à 100 %.</td><td>Discuter des pertes réelles (transferts, solubilité résiduelle) en comparant les résultats de plusieurs groupes.</td></tr>
+            <tr><td>COM · Communiquer</td><td>Phrase sur le reflux ; conclusion rédigée ; carnet copiable (avec repli de copie manuelle) et imprimable.</td><td>Présentation orale de deux minutes de la démarche et du résultat.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note"><b>Bruit de mesure.</b> La pesée du savon est bruitée (0,5 % de la valeur, réglage commun du site) ; volumes et durées sont choisis par l'élève et jamais bruités. L'interrupteur « Modèle théorique » (tâche 4, ou <code>#theo=1</code> dans l'adresse) donne la masse exacte du modèle. La tâche 6 exploite cette fluctuation : l'élève pèse plusieurs fois le même savon et juge la dispersion. En mode théorique, la balance est parfaite et cette tâche l'indique.</p>
+    </section>
+
+    <section id="reponses" aria-labelledby="h-reponses">
+      <h2 id="h-reponses">Réponses attendues</h2>
+      <details class="reponses">
+        <summary>Afficher les réponses attendues<small>Repliées par défaut pour que la fiche puisse être projetée sans les montrer.</small></summary>
+        <div class="inner">
+          <div class="tablewrap">
+            <table>
+              <thead><tr><th scope="col">Tâche</th><th scope="col">Réponse attendue</th><th scope="col">Remarque</th></tr></thead>
+              <tbody>
+                <tr><td>1 · Grandeurs</td><td>Concentration de la soude et masse molaire de l'oléine : données ; masse de savon obtenue : à mesurer ; quantité théorique de savon et rendement : à calculer.</td><td>Retour sur chaque ligne fausse.</td></tr>
+                <tr><td>1 · Précautions</td><td>Gants, lunettes, blouse, aucune flamme. Pièges : sentir le flacon, pipeter à la bouche, mains nues.</td><td>Chaque piège est expliqué.</td></tr>
+                <tr><td>2 · Étapes</td><td>1 et 2 : transformation ; 3 et 4 : isolement ; 5 : purification (non réalisée) ; 6 : analyse.</td><td>Justifications à associer aux six étapes.</td></tr>
+                <tr><td>3 · Montage</td><td>Support élévateur, chauffe-ballon, ballon à fond rond, pierre ponce, potence et pinces, réfrigérant à boules, eau entrant en bas et sortant en haut, haut du réfrigérant ouvert.</td><td>Chaque mauvais choix donne la raison de son rejet.</td></tr>
+                <tr><td>3 · Légende</td><td>1 potence ; 2 sortie d'eau ; 3 réfrigérant à boules ; 4 entrée d'eau froide ; 5 ballon ; 6 mélange réactionnel ; 7 chauffe-ballon ; 8 support élévateur.</td><td></td></tr>
+                <tr><td>3 · Et si</td><td>Sans réfrigérant, les vapeurs s'échappent du montage (prévision « b » confirmée).</td><td>Les autres variantes (pierre ponce, bouchon, sens de l'eau) sont décrites dans l'observation.</td></tr>
+                <tr><td>4 · Protocole</td><td>30 mL de soude, 15 mL d'huile, 15 mL d'éthanol, reflux 30 min : masse de savon sec 7,50 g (à la fluctuation de la balance près).</td><td>Savon humide : 11,25 g, soit un rendement faussement élevé (80,8 %).</td></tr>
+                <tr><td>5 · Calculs (protocole)</td><td>m(huile) = 13,5 g ; n(oléine) = 1,53·10<sup>−2</sup> mol ; n(soude) = 0,225 mol ; réactif limitant : l'oléine ; x<sub>max</sub> = 1,53·10<sup>−2</sup> mol ; n<sub>th</sub> = 3 x<sub>max</sub> = 4,58·10<sup>−2</sup> mol ; n<sub>exp</sub> = 7,50 / 304 = 2,47·10<sup>−2</sup> mol ; R ≈ 53,8 %.</td><td>Tolérance de 2 à 3 % sur les réponses numériques.</td></tr>
+                <tr><td>6 · Dispersion</td><td>ΔR = (m<sub>max</sub> − m<sub>min</sub>) / 304 / n<sub>th</sub> × 100, de l'ordre de 0,5 à 1 point pour des pesées de 7,5 g. On exige un écart nettement supérieur (deux à trois fois) pour conclure.</td><td>Le seuil « deux à trois fois » est un choix de la simulation.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section id="difficultes" aria-labelledby="h-difficultes">
+      <h2 id="h-difficultes">Difficultés fréquentes et réponses de la page</h2>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th scope="col">Obstacle attendu</th><th scope="col">Comment il se manifeste</th><th scope="col">Ce que fait la page</th></tr></thead>
+          <tbody>
+            <tr><td>Réactif limitant et coefficient 3</td><td>Comparer n(oléine) et n(soude) sans diviser par les coefficients</td><td>Indice explicite ; tableau d'avancement en option ; la soude est limitante si l'élève choisit 10 mL de soude et 25 mL d'huile.</td></tr>
+            <tr><td>Rôle du chauffage et du reflux</td><td>« Le chauffage donne plus de savon » ; reflux confondu avec distillation</td><td>Chaque réponse fausse reçoit un retour sur la conception visée ; test « Et si on retirait… ? ».</td></tr>
+            <tr><td>Pierre ponce prise pour un catalyseur</td><td>Réponse « elle accélère la réaction »</td><td>Retour : solide poreux inerte qui régule l'ébullition.</td></tr>
+            <tr><td>Savon humide</td><td>Rendement supérieur à 100 %</td><td>Le résultat est signalé comme impossible ; explication du séchage en tâche 6.</td></tr>
+            <tr><td>Conversion mL → L</td><td>n(soude) faux d'un facteur 1000</td><td>Indice sur la conversion de V en litres.</td></tr>
+            <tr><td>Comparer deux essais sans tenir compte de la mesure</td><td>Conclure d'un écart de moins d'un point</td><td>Tâche 6 : conversion de la dispersion en ΔR, puis règle de comparaison.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="acces" aria-labelledby="h-acces">
+      <h2 id="h-acces">Accessibilité et mise en œuvre</h2>
+      <p>Vérifié : commandes natives accessibles au clavier, cibles de 44 px, information jamais portée par la couleur seule (le nom de chaque pièce ou espèce est écrit), mode clair et sombre, pas de défilement horizontal à 390 px, aucune ressource externe, mouvement réduit respecté pour les animations.</p>
+      <p class="note"><b>Ce qui n'a pas été fait :</b> test avec un lecteur d'écran, passage en classe, test sur appareils réels. Les textes saisis par l'élève ne sont pas conservés si la page est rechargée (le bouton « Recommencer à zéro » efface tout) : le carnet doit être copié ou imprimé avant de quitter. Pas de lien partageable de la situation : l'état contient des textes de l'élève.</p>
+      <p>Pistes de mise en œuvre (suggestions, à adapter) :</p>
+      <ul class="plain">
+        <li>Avant le TP14 réel : l'élève arrive en séance en connaissant le montage, ses éléments et les risques.</li>
+        <li>Après le TP14 : comparer le rendement mesuré par chaque groupe à celui de la simulation (R ≈ 54 %) et discuter des pertes.</li>
+        <li>En binôme : l'un manipule, l'autre vérifie chaque choix avec les justifications.</li>
+      </ul>
+    </section>
+
+    <section id="limites" aria-labelledby="h-limites">
+      <h2 id="h-limites">Limites du modèle et prolongements</h2>
+      <p>Limites à dire aux élèves :</p>
+      <ul class="plain">
+        <li>La masse de savon obtenue vient d'un <b>modèle simplifié de la simulation</b> (avancement qui croît avec la durée de reflux, puis pertes). Il est calé sur la masse du TP (7,5 g de savon sec pour 30 min) ; ce n'est pas une loi mesurée.</li>
+        <li>La masse du savon humide est supposée égale à 1,5 fois celle du savon sec : valeur indicative.</li>
+        <li>L'huile est assimilée à l'oléine, le savon à l'oléate de sodium ; les lavages de l'étape 5 ne sont pas réalisés, comme dans le TP.</li>
+        <li>Les pictogrammes de danger sont des dessins simplifiés : sur les vrais flacons, relire l'étiquette.</li>
+        <li>Dans le schéma du reflux, la double paroi du réfrigérant reste dessinée pleine d'eau même quand on coupe l'eau ; seuls le sens des flèches, le défilement de l'eau et l'observation changent.</li>
+      </ul>
+      <p>Prolongements possibles :</p>
+      <ul class="plain">
+        <li>Synthèse d'un composé liquide (ester) avec le même montage à reflux.</li>
+        <li>Amélioration du rendement : durée de reflux, excès d'un réactif, pertes à la filtration.</li>
+      </ul>
+    </section>
+
+    <section id="sources" aria-labelledby="h-sources">
+      <h2 id="h-sources">Sources</h2>
+      <p class="note"><span class="verify">À valider</span> : la problématique d'exemple, les intervalles de prévision du rendement, la règle « deux à trois fois la dispersion », le texte de la conclusion, la durée, et le modèle de rendement (calé sur le TP14). Les capacités citées sont celles de l'annexe du programme de Première spécialité ; les compétences APP, ANA, RÉA, VAL, COM sont citées du préambule.</p>
+      <ul class="plain">
+        <li>Programme de physique-chimie, classe de Première, enseignement de spécialité, BO spécial n° 1 du 22 janvier 2019, ministère de l'Éducation nationale.</li>
+        <li>Protocole « TP14 : Synthèse d'un savon » (document de l'enseignant).</li>
+        <li><code>docs/specs/methode-scientifique.md</code> et <code>docs/verrerie.md</code> du dépôt.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <span>Simulabo PhCh · Espace enseignant · fiche rédigée le 29/11/2026</span>
+    <span class="noprint"><a href="../index.html">Toutes les fiches</a></span>
+  </footer>
+</div>
+<script>
+(function () {
+  var b = document.getElementById("print");
+  if (b) b.addEventListener("click", function () { window.print(); });
+  var closed = [];
+  window.addEventListener("beforeprint", function () {
+    closed = [].filter.call(document.querySelectorAll("details:not([open])"), function (d) { d.open = true; return true; });
+  });
+  window.addEventListener("afterprint", function () { closed.forEach(function (d) { d.open = false; }); closed = []; });
+})();
+</script>
+</body>
+</html>

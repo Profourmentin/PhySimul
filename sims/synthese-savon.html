@@ -1,5 +1,6 @@
 <!doctype html>
-<!-- Simulation créée avec le gabarit Simulabo : voir docs/socle.md. D'après le protocole « TP14 : Synthèse d'un savon » (Première spé). -->
+<!-- Simulation créée avec le gabarit Simulabo : voir docs/socle.md. D'après le protocole « TP14 : Synthèse d'un savon » (Première spé).
+     Démarche APP · ANA · RÉA · VAL · COM (docs/specs/methode-scientifique.md) ; verrerie de la gamme shared/verrerie.js (docs/verrerie.md). -->
 <html lang="fr">
 <head>
 <meta charset="utf-8">
@@ -9,10 +10,6 @@
 <link rel="stylesheet" href="../shared/simulabo.css">
 <style>
 /* Styles propres à cette simulation uniquement (le reste vient du socle). */
-/* Couleurs propres : liquides de la scène. Le nom de chaque espèce est toujours écrit en toutes lettres. */
-:root { --liq: #D9B13B; --liq-end: #F2EEDF; --verre: #7F95A3; --metal: #8A9BA6; --eau: #3B82C4; --vap: #9AA9B4; --flamme: #D4501B; }
-@media (prefers-color-scheme: dark) { :root { --liq: #E0B94A; --liq-end: #D8D3C0; --verre: #9DB3C1; --metal: #A9B8C2; --eau: #6BB4E8; --vap: #B7C4CD; --flamme: #F08A4B; } }
-
 .wrap, #sim, #sim > * { min-width: 0; }
 #sim { width: 100%; }
 .tabs { flex-wrap: wrap; overflow-x: visible; }
@@ -24,40 +21,36 @@ sub, sup { font-size: .7em; line-height: 0; }
 .bo { font-size: 14px; color: var(--muted); }
 .stack { display: flex; flex-direction: column; gap: 12px; }
 .two { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
-@media (min-width: 900px) { .two { grid-template-columns: minmax(340px, 440px) 1fr; } .sticky { position: sticky; top: 12px; } }
+@media (min-width: 900px) { .two { grid-template-columns: minmax(340px, 440px) 1fr; } .two.wide { grid-template-columns: minmax(380px, 520px) 1fr; } .sticky { position: sticky; top: 12px; } }
 .head-task { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; }
 .head-task h2 { margin: 0; }
 .mchip { display: inline-flex; gap: 6px; font-size: 13px; border: 1px solid var(--line); border-radius: 99px; padding: 4px 12px; background: var(--surface); color: var(--muted); }
 .mchip[data-done="true"] { border-color: var(--ok); color: var(--ok); background: var(--ok-bg); font-weight: 600; }
 .progress { display: flex; flex-wrap: wrap; gap: 8px; }
 
-/* Scène (SVG) */
+/* Scène (SVG) : les pièces viennent de la gamme Verrerie (svg.verrerie) ; ici seulement le fond, les pastilles de légende et les animations */
 .scene svg { display: block; width: 100%; height: auto; }
 .scene { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
-.scene text { font-family: var(--font-body); fill: var(--ink); font-size: 13px; }
-.scene .g { fill: none; stroke: var(--verre); stroke-width: 2.2; stroke-linejoin: round; }
-.scene .m { fill: var(--surface); stroke: var(--metal); stroke-width: 2; }
-.scene .ghost { fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-dasharray: 5 5; opacity: .7; }
-.scene .liq { fill: var(--liq); fill-opacity: .55; }
-.scene .eau { fill: var(--eau); fill-opacity: .35; }
-.scene .vap { fill: var(--vap); }
-.scene .lead-line { stroke: var(--muted); stroke-width: 1; }
+.scene text { font-family: var(--font-body); fill: var(--ink); font-size: 15px; }
+.scene text.halo { paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; font-size: 18px; }
+.scene .ghost { fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-dasharray: 6 6; opacity: .75; }
+.scene .lead-line { stroke: var(--muted); stroke-width: 1.2; }
 .scene .badge { fill: var(--accent); }
-.scene .badge-t { fill: var(--accent-ink); font: 700 12px var(--font-data); text-anchor: middle; }
-.scene .alert { fill: var(--bad); font-weight: 700; font-size: 14px; }
-.scene .flame { fill: var(--flamme); }
+.scene .badge-t { fill: var(--accent-ink); font: 700 14px var(--font-data); text-anchor: middle; }
+.scene .alert { fill: var(--bad); font-weight: 700; font-size: 20px; }
 @keyframes rise { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: .9; } 100% { transform: translateY(-46px); opacity: 0; } }
 @keyframes drip { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(40px); opacity: 0; } }
 @keyframes flow { to { stroke-dashoffset: -16; } }
 @keyframes bump { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-14px) scale(1.5); } }
-.heat .bub { animation: rise 1.4s linear infinite; }
-.heat .bub:nth-child(2n) { animation-delay: .5s; } .heat .bub:nth-child(3n) { animation-delay: .9s; }
-.heat .vp { animation: rise 1.8s linear infinite; } .heat .vp:nth-child(2n) { animation-delay: .7s; }
-.heat .dr { animation: drip 1.6s linear infinite; } .heat .dr:nth-child(2n) { animation-delay: .8s; }
+.heat .bulle { animation: rise 1.4s linear infinite; }
+.heat .bulle:nth-of-type(2n) { animation-delay: .5s; } .heat .bulle:nth-of-type(3n) { animation-delay: .9s; }
+.heat .vapeur { animation: rise 1.8s linear infinite; } .heat .vapeur:nth-of-type(2n) { animation-delay: .7s; }
+.heat .goutte { animation: drip 1.6s linear infinite; } .heat .goutte:nth-of-type(2n) { animation-delay: .8s; }
 .heat .wflow { stroke-dasharray: 6 5; animation: flow .5s linear infinite; }
+.heat .wrev { animation-direction: reverse; }
 .heat .bump { animation: bump .9s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-.bub, .vp, .dr { opacity: 0; }
-@media (prefers-reduced-motion: reduce) { .heat .bub, .heat .vp, .heat .dr, .heat .wflow, .heat .bump { animation: none; opacity: .85; } }
+.bulle, .vapeur, .goutte { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .heat .bulle, .heat .vapeur, .heat .goutte, .heat .wflow, .heat .bump { animation: none; opacity: .85; } }
 
 /* Montage : étapes, options */
 .build { display: grid; gap: 12px; }
@@ -106,10 +99,10 @@ table.av td[data-s="ok"] { background: var(--ok-bg); } table.av td[data-s="bad"]
 .checklist { margin: 6px 0 0; padding-left: 20px; }
 .checklist li[data-ok="true"] { color: var(--ok); font-weight: 600; }
 .checklist li[data-ok="false"] { color: var(--muted); }
-.hide-print { }
-@media print { .tabs, .hide-print, button { display: none !important; } .task[hidden] { display: flex !important; } }
+#print-zone { display: none; }
+@media print { body > *:not(#print-zone) { display: none !important; } #print-zone { display: block !important; color: #000; background: #fff; font: 12pt/1.5 var(--font-body); } #print-zone h1 { font-size: 18pt; } #print-zone h2 { font-size: 13pt; margin: 12pt 0 2pt; } }
 </style>
-<!-- bruit : la pesée du savon sur la balance est bruitée (Bruit.appliquer, voir docs/socle.md) ; volumes et durées sont réglés par l'élève, jamais bruités -->
+<!-- bruit : la pesée du savon sur la balance est bruitée (Bruit.appliquer, voir docs/socle.md) et son écart est exploité dans la tâche 6 (dispersion) ; volumes et durées sont réglés par l'élève, jamais bruités -->
 </head>
 <body>
 <a class="skip" href="#sim">Aller à la simulation</a>
@@ -125,14 +118,14 @@ table.av td[data-s="ok"] { background: var(--ok-bg); } table.av td[data-s="bad"]
   <main id="sim" class="wrap" style="gap:16px">
     <div class="progress" id="progress" aria-label="Avancement des tâches"></div>
     <div class="tabs" id="tabs" role="group" aria-label="Choisir une tâche">
-      <button class="tab" data-mode="1" type="button">1 · Sécurité</button>
+      <button class="tab" data-mode="1" type="button">1 · Situation et sécurité</button>
       <button class="tab" data-mode="2" type="button">2 · Le protocole</button>
       <button class="tab" data-mode="3" type="button">3 · Le montage à reflux</button>
       <button class="tab" data-mode="4" type="button">4 · Réaliser la synthèse</button>
       <button class="tab" data-mode="5" type="button">5 · Rendement</button>
       <button class="tab" data-mode="6" type="button">6 · Bilan</button>
     </div>
-    <div class="task" id="t1" role="region" aria-label="Tâche 1 : sécurité"></div>
+    <div class="task" id="t1" role="region" aria-label="Tâche 1 : situation et sécurité"></div>
     <div class="task" id="t2" role="region" aria-label="Tâche 2 : le protocole" hidden></div>
     <div class="task" id="t3" role="region" aria-label="Tâche 3 : le montage à reflux" hidden></div>
     <div class="task" id="t4" role="region" aria-label="Tâche 4 : réaliser la synthèse" hidden></div>
@@ -150,6 +143,7 @@ table.av td[data-s="ok"] { background: var(--ok-bg); } table.av td[data-s="bad"]
         <li>Lien avec le programme (BO spécial n° 1 du 22 janvier 2019, Première spécialité, « Synthèses d’espèces chimiques organiques ») : identifier les étapes d’un protocole, schématiser et légender les dispositifs, mettre en œuvre un montage à reflux, déterminer un rendement.</li>
       </ul>
     </details>
+    <div class="row hide-print"><button type="button" class="small" id="b-reset">Recommencer à zéro</button><span id="reset-box" role="status" aria-live="polite"></span></div>
   </main>
 
   <footer class="sim-footer">
@@ -157,8 +151,10 @@ table.av td[data-s="ok"] { background: var(--ok-bg); } table.av td[data-s="bad"]
     <a href="../index.html">Retour au catalogue</a>
   </footer>
 </div>
+<div id="print-zone" aria-hidden="true"></div>
 
 <script src="../shared/bruit.js"></script>   <!-- bruit de mesure commun : à charger AVANT le socle -->
+<script src="../shared/verrerie.js"></script>
 <script src="../shared/simulabo.js"></script>
 <script>
 (function () {
@@ -176,13 +172,14 @@ table.av td[data-s="ok"] { background: var(--ok-bg); } table.av td[data-s="bad"]
   var WET = 1.5;                                                             // masse humide / masse sèche (indicatif)
 
   var ST = { epi: false, build: false, vOH: 30, vOil: 15, vEt: 15, t: 30, poured: false, refl: false, relarg: false,
-             filtre: false, mousse: false, dry: true, weighs: [], pred: null, cert: null, mExp: null, notes: {} };
+             filtre: false, mousse: false, dry: true, weighs: [], pred: null, cert: null, predWi: null, mExp: null, notes: {} };
   var done = {};
 
-  function chem() {
-    var nOil = ST.vOil * CH.rho / CH.Mol, nOH = CH.c * ST.vOH / 1000;
+  function chem() { return chemFor(ST.vOH, ST.vOil, ST.t); }
+  function chemFor(vOH, vOil, t) {
+    var nOil = vOil * CH.rho / CH.Mol, nOH = CH.c * vOH / 1000;
     var xOil = nOil, xOH = nOH / 3, xmax = Math.min(xOil, xOH);
-    var conv = 1 - Math.exp(-ST.t / TAU);
+    var conv = 1 - Math.exp(-t / TAU);
     var nTh = 3 * xmax, mDry = nTh * conv * RECOV * CH.Msav;
     return { nOil: nOil, nOH: nOH, xOil: xOil, xOH: xOH, xmax: xmax, lim: xOil <= xOH ? "oléine" : "hydroxyde de sodium",
              nTh: nTh, mTh: nTh * CH.Msav, conv: conv, mDry: mDry, mWet: mDry * WET };
@@ -199,7 +196,7 @@ table.av td[data-s="ok"] { background: var(--ok-bg); } table.av td[data-s="bad"]
   }
   function markDone(n) { done[n] = true; paintProgress(); }
   function paintProgress() {
-    var names = ["Sécurité", "Protocole", "Montage", "Synthèse", "Rendement", "Bilan"], box = $("#progress");
+    var names = ["Situation", "Protocole", "Montage", "Synthèse", "Rendement", "Bilan"], box = $("#progress");
     box.textContent = "";
     names.forEach(function (nm, i) { box.appendChild(h("span", { class: "mchip", "data-done": done[i + 1] ? "true" : "false", text: (done[i + 1] ? "✓ " : "") + (i + 1) + " · " + nm })); });
   }
@@ -270,12 +267,15 @@ table.av td[data-s="ok"] { background: var(--ok-bg); } table.av td[data-s="bad"]
   }
   function task1() {
     var t = $("#t1");
-    t.innerHTML = taskHead("Sécurité et matières premières", [chip("app", "Lire"), chip("ana", "Raisonner")]) +
+    t.innerHTML = taskHead("Situation, sécurité et données", [chip("app", "Reformuler"), chip("ana", "Choisir les précautions")]) +
       '<section class="card stack"><p class="lead">Pendant la guerre de 1939-1945, le savon était une denrée rare et les particuliers en fabriquaient souvent eux-mêmes. <b>Comment fabrique-t-on un savon ?</b></p>' +
       '<p class="lead">L’huile (olive, tournesol, arachide) contient des <b>triesters</b>, dont l’<b>oléine</b>. Sous l’action de la <b>soude concentrée</b>, à chaud, les molécules d’oléine se fragmentent : il se forme du <b>glycérol</b> et de l’<b>oléate de sodium</b> (le savon). Cette réaction s’appelle la <b>saponification</b>.</p>' +
       '<p class="bo">Programme : « Synthèses d’espèces chimiques organiques » (Première spécialité), parmi les exemples cités : l’ester et le savon.</p></section>' +
-      '<section class="card stack"><h3>Avant de manipuler : les flacons</h3><div class="flacons" id="flacons"></div><div class="fb" id="fb-pict" role="status" aria-live="polite" hidden></div><div class="row"><button type="button" class="primary small" id="b-pict">Vérifier les pictogrammes</button></div></section>' +
-      '<section class="card stack" id="epi"><h3>Précautions pour les prélèvements</h3></section>';
+      '<section class="card stack" id="prob"><div class="head-task"><h3>Ta problématique</h3>' + chip("app", "Reformuler") + '</div><p>Reformule, avec tes mots, la question à laquelle cette synthèse doit répondre.</p>' +
+      '<div class="field"><label for="prob-t" class="sr-only">Ma problématique</label><textarea class="nin" id="prob-t" rows="3" placeholder="Comment… ?"></textarea></div><div class="fb" id="fb-prob" role="status" aria-live="polite" hidden></div><div class="row"><button type="button" class="primary small" id="b-prob">Enregistrer ma problématique</button></div></section>' +
+      '<section class="card stack" id="don"><div class="head-task"><h3>Ce que je sais, ce que je cherche</h3>' + chip("app", "Repérer") + '</div><p class="help">Classe chaque grandeur : est-ce une donnée du protocole, une grandeur que je mesure, ou une grandeur que je calcule ?</p><div class="fields" id="don-f"></div><div class="fb" id="fb-don" role="status" aria-live="polite" hidden></div><div class="row"><button type="button" class="primary small" id="b-don">Vérifier mon classement</button></div></section>' +
+      '<section class="card stack"><div class="head-task"><h3>Avant de manipuler : les flacons</h3>' + chip("app", "Lire les pictogrammes") + '</div><div class="flacons" id="flacons"></div><div class="fb" id="fb-pict" role="status" aria-live="polite" hidden></div><div class="row"><button type="button" class="primary small" id="b-pict">Vérifier les pictogrammes</button></div></section>' +
+      '<section class="card stack" id="epi"><div class="head-task"><h3>Précautions pour les prélèvements</h3>' + chip("ana", "Choisir les précautions") + '</div></section>';
     var OPT = ["Choisir…", "Corrosif", "Inflammable", "Toxique", "Comburant", "Dangereux pour l’environnement"], sels = {};
     [["soude", "Solution d’hydroxyde de sodium (soude concentrée)", "corr"], ["etoh", "Éthanol", "flam"]].forEach(function (f) {
       var id = "sel-" + f[0], sel = h("select", { id: id, class: "nin" });
@@ -292,6 +292,28 @@ table.av td[data-s="ok"] { background: var(--ok-bg); } table.av td[data-s="bad"]
       if (b !== "Inflammable") m.push("Pour l’éthanol, pense à ce qui se passe s’il y a une flamme à proximité.");
       if (!m.length) show(fb, "ok", "<b>Bien vu.</b> Corrosif pour la soude, inflammable pour l’éthanol.");
       else show(fb, "bad", "<b>Pas encore.</b> " + m.join(" "));
+    });
+    /* Problématique reformulée : enregistrée pour le carnet ; la liste de mots-clés guide sans noter. */
+    var tp = $("#prob-t"); tp.value = ST.notes.prob || "";
+    $("#b-prob").addEventListener("click", function () {
+      var fb = $("#fb-prob"), v = tp.value.trim();
+      if (v.length < 15) { show(fb, "warn", "<b>À faire :</b> écris ta question en une phrase complète."); return; }
+      ST.notes.prob = v;
+      var k = [["le produit cherché (le savon)", /savon|sapon/i], ["les matières de départ (huile, soude)", /huile|soude|r[ée]actif|corps gras/i], ["la quantité obtenue (rendement, masse, proportion)", /rendement|quantit|masse|combien|proportion|%/i], ["la manière de faire (comment, synthèse, fabriquer)", /comment|synth|fabri|pr[ée]par|obten/i]];
+      show(fb, "info", "<b>Enregistrée</b> : elle sera reprise dans ton carnet. Ta question parle-t-elle de…<ul class='checklist'>" + k.map(function (x) { var ok = x[1].test(v); return "<li data-ok='" + ok + "'>" + (ok ? "✓ " : "○ ") + x[0] + "</li>"; }).join("") + "</ul>Exemple : « Comment synthétiser un savon à partir d’une huile et de soude, et quelle proportion de la quantité maximale de savon obtient-on (rendement) ? »");
+    });
+    var DON = [["Concentration de la soude : 7,5 mol·L⁻¹", "D", "C’est une donnée du protocole."], ["Masse molaire de l’oléine : 884 g·mol⁻¹", "D", "C’est une donnée : elle se lit dans le protocole."],
+      ["Masse de savon obtenue", "M", "On la lit sur la balance, après séchage : elle se mesure."], ["Quantité de matière théorique de savon", "C", "On ne la mesure pas : on la calcule à partir des quantités de réactifs et de l’équation."], ["Rendement de la synthèse", "C", "On le calcule à partir de la quantité obtenue et de la quantité théorique."]], dsel = [];
+    DON.forEach(function (x, k) {
+      var id = "don" + k, sel = h("select", { class: "nin", id: id }); [["", "Choisir…"], ["D", "Donnée du protocole"], ["M", "À mesurer"], ["C", "À calculer"]].forEach(function (o) { sel.appendChild(h("option", { value: o[0], text: o[1] })); });
+      dsel.push(sel); $("#don-f").appendChild(h("div", { class: "field" }, h("label", { for: id, text: x[0] }), sel));
+    });
+    $("#b-don").addEventListener("click", function () {
+      var fb = $("#fb-don"), bad = [];
+      if (dsel.some(function (x) { return !x.value; })) { show(fb, "warn", "<b>À faire :</b> classe les cinq grandeurs."); return; }
+      DON.forEach(function (x, k) { if (dsel[k].value !== x[1]) bad.push("<li><b>" + x[0] + "</b> : " + x[2] + "</li>"); });
+      if (!bad.length) { show(fb, "ok", "<b>Bien vu.</b> Tu mesures la masse de savon ; tout le reste se lit dans le protocole ou se calcule : le rendement viendra de ces grandeurs."); ST.notes.don = true; }
+      else show(fb, "bad", "<b>Pas encore.</b><ul>" + bad.join("") + "</ul>");
     });
     checks($("#epi"), {
       legend: "Coche toutes les précautions à prendre pour effectuer les prélèvements :",
@@ -320,7 +342,7 @@ table.av td[data-s="ok"] { background: var(--ok-bg); } table.av td[data-s="bad"]
   var PERM = [3, 0, 5, 2, 4, 1], CATS = [["", "Choisir…"], ["T", "Transformation des réactifs"], ["I", "Isolement"], ["P", "Purification"], ["A", "Analyse"]];
   function task2() {
     var t = $("#t2");
-    t.innerHTML = taskHead("Lire le protocole", [chip("app", "Lire"), chip("ana", "Justifier")]) +
+    t.innerHTML = taskHead("Lire le protocole", [chip("app", "Lire le protocole"), chip("ana", "Justifier")]) +
       '<section class="card stack"><p class="lead">Un protocole de synthèse enchaîne quatre sortes d’étapes : <b>transformation</b> des réactifs, <b>isolement</b> du produit, <b>purification</b>, <b>analyse</b>. Pour chaque étape du protocole, choisis sa sorte et la phrase qui la justifie.</p><div id="steps" class="stack"></div><div class="fb" id="fb-steps" role="status" aria-live="polite" hidden></div><div class="row"><button type="button" class="primary small" id="b-steps">Vérifier mes réponses</button></div></section>';
     var rows = [];
     STEPS.forEach(function (st, i) {
@@ -382,76 +404,105 @@ table.av td[data-s="ok"] { background: var(--ok-bg); } table.av td[data-s="bad"]
   var NAMES = ["Potence", "Sortie d’eau", "Réfrigérant à boules", "Entrée d’eau froide", "Ballon", "Mélange réactionnel", "Chauffe-ballon", "Support élévateur"];
   var NAMES_OPT = ["Chauffe-ballon", "Thermomètre", "Entrée d’eau froide", "Ballon", "Bouchon", "Sortie d’eau", "Support élévateur", "Réfrigérant à boules", "Mélange réactionnel", "Potence", "Pince"];
   var built = 0, heat = false, tags = null, wi = { cond: true, pierre: true, eau: "ok", sommet: "open" }, sceneHost;
-  var BADGES = [[30, 160, 80, 160], [412, 84, 330, 84], [412, 150, 244, 150], [412, 205, 330, 205], [412, 300, 288, 330], [412, 360, 262, 385], [412, 420, 308, 420], [412, 468, 290, 466]];
 
-  function sceneSVG() {
-    var n = built, s = "", i, a;
-    var aria = "Schéma du montage à reflux : " + (n === 0 ? "rien n’est encore monté, des emplacements en pointillés indiquent où placer chaque élément." : n + " étape" + (n > 1 ? "s" : "") + " sur 8 montée" + (n > 1 ? "s" : "") + ".");
-    s += '<svg viewBox="0 0 440 520" role="img" aria-label="' + aria + '" class="' + (heat ? "heat" : "") + '"><defs><clipPath id="clipB"><circle cx="220" cy="345" r="66"/></clipPath></defs>';
-    s += '<rect x="0" y="488" width="440" height="32" fill="var(--bg)"/>';
-    if (n < 1) s += '<rect class="ghost" x="150" y="446" width="140" height="40" rx="3"/>';
-    if (n < 2) s += '<path class="ghost" d="M132 446V396Q132 384 144 384H296Q308 384 308 396V446Z"/>';
-    if (n < 3) s += '<path class="ghost" d="M208 232V278.1A68 68 0 1 0 232 278.1V232"/>';
-    if (n < 5) s += '<rect class="ghost" x="76" y="30" width="8" height="456"/>';
-    if (n < 6) s += '<path class="ghost" d="M196 52V232H244V52Z"/>';
-    if (n >= 1) s += '<rect class="m" x="150" y="476" width="140" height="10" rx="2"/><rect class="m" x="150" y="446" width="140" height="10" rx="2"/><path class="m" style="fill:none" d="M166 456L274 476M274 456L166 476"/>';
-    if (n >= 2) s += '<path class="m" d="M132 446V396Q132 384 144 384H296Q308 384 308 396V446Z"/><circle cx="150" cy="430" r="5" fill="' + (heat ? "var(--flamme)" : "var(--muted)") + '"/>';
-    if (n >= 3) {
-      s += '<g clip-path="url(#clipB)"><rect class="liq" x="150" y="352" width="140" height="70"/></g><path class="g" d="M208 232V278.1A68 68 0 1 0 232 278.1V232"/>';
-      if (n >= 4 && wi.pierre) s += '<path d="M200 404l6-5 7 4-3 6z M226 406l6-4 6 5-5 4z M212 409l5-3 5 3-4 3z" fill="var(--muted)"/>';
-      if (heat) for (i = 0; i < 6; i++) s += '<circle class="bub' + (!wi.pierre && i % 2 === 0 ? " bump" : "") + '" cx="' + (186 + i * 14) + '" cy="' + (385 - (i % 3) * 8) + '" r="' + (!wi.pierre && i % 2 === 0 ? 9 : 3.4) + '" fill="var(--surface)" stroke="var(--vap)"/>';
-    }
+  /* ================= Scènes : pièces de la gamme Verrerie (shared/verrerie.js) =================
+     La géométrie du montage à reflux est celle de Verrerie.montage("reflux"), reprise pièce par pièce
+     pour pouvoir le monter étape par étape (les pièces elles-mêmes ne sont pas redessinées). */
+  var V = Verrerie, GE = { sol: 440, ax: 230, st: 70 };
+  V.css();   /* variables --v-* et classes de dessin, avant le premier tracé (le sol est dessiné même sans pièce) */
+  GE.yCb = GE.sol - 27; GE.yBallon = GE.yCb - 30; GE.yRef = GE.yBallon - 136;
+  var VB = "-60 -70 640 560", WI0 = { cond: true, pierre: true, eau: "ok", sommet: "open" };
+  /* Pastilles de légende (numéro, côté, point visé) : l'ordre est celui de NAMES. */
+  var BADGES = [
+    { x: -40, y: 150, tx: 66, ty: 150, side: "L" },   /* 1 Potence */
+    { x: 545, y: 28, tx: 275, ty: 46, side: "R" },    /* 2 Sortie d’eau */
+    { x: 545, y: 150, tx: 258, ty: 150, side: "R" },  /* 3 Réfrigérant à boules */
+    { x: -40, y: 330, tx: 118, ty: 288, side: "L" },  /* 4 Entrée d’eau froide */
+    { x: 545, y: 330, tx: 282, ty: 331, side: "R" },  /* 5 Ballon */
+    { x: 545, y: 376, tx: 254, ty: 366, side: "R" },  /* 6 Mélange réactionnel */
+    { x: 545, y: 416, tx: 282, ty: 399, side: "R" },  /* 7 Chauffe-ballon */
+    { x: 545, y: 462, tx: 292, ty: 427, side: "R" }]; /* 8 Support élévateur */
+  var HALO = "paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round";
+
+  /* o = { n (étapes montées, 0 à 8), heat, wi (variantes « Et si »), cloud (0 à 1, mélange qui se trouble), tags (null | "num" | "name") } */
+  function refluxG(o) {
+    var n = o.n, wi = o.wi || WI0, ax = GE.ax, yB = GE.yBallon, yR = GE.yRef, i, s = "";
+    var ent = [ax - 42, yR - 81], sor = [ax + 42, yR - 201];
+    var dIn = "M" + (ent[0] - 3) + "," + ent[1] + " C" + (ent[0] - 38) + "," + (ent[1] + 10) + " " + (ent[0] - 52) + "," + (ent[1] + 70) + " " + (ent[0] - 70) + "," + (ent[1] + 120);
+    var dOut = "M" + (sor[0] + 3) + "," + sor[1] + " C" + (sor[0] + 40) + "," + (sor[1] - 8) + " " + (sor[0] + 60) + "," + (sor[1] + 10) + " " + (sor[0] + 82) + "," + (sor[1] + 70);
     var condOK = n >= 6 && wi.cond;
-    if (condOK) {
-      var Ld = "M212 52V72", Ru = "", y0 = 72;
-      for (i = 0; i < 5; i++) { Ld += "Q200 " + (y0 + 13) + " 212 " + (y0 + 26); y0 += 26; }
-      for (i = 4; i >= 0; i--) Ru += "Q240 " + (72 + 26 * i + 13) + " 228 " + (72 + 26 * i);
-      s += '<path class="g" d="M196 70V222H244V70Z"/>';
-      if (n >= 7 && wi.eau === "ok") s += '<rect class="eau" x="197" y="71" width="46" height="150"/>';
-      if (n >= 7 && wi.eau === "inv") s += '<rect class="eau" x="197" y="170" width="46" height="51"/>';
-      s += '<path class="g" style="fill:var(--surface)" d="' + Ld + "V232H228V202" + Ru + 'V52Z"/>';
-    }
-    if (n >= 5) {
-      s += '<rect class="m" x="76" y="30" width="8" height="456"/><rect class="m" x="40" y="482" width="82" height="7" rx="2"/>';
-      s += '<rect class="m" x="84" y="247" width="124" height="7"/><rect class="m" x="203" y="241" width="34" height="18" rx="3" style="fill:none"/>';
-      if (condOK) s += '<rect class="m" x="84" y="118" width="112" height="7"/><rect class="m" x="192" y="112" width="56" height="18" rx="3" style="fill:none"/>';
-    }
-    if (condOK && n >= 7) {
-      var inv = wi.eau === "inv", off = wi.eau === "off";
-      if (!off) {
-        s += '<path class="g wflow" style="stroke:var(--eau);stroke-width:5" d="M244 205H330V262"/><path class="g wflow" style="stroke:var(--eau);stroke-width:5" d="M244 84H330V40"/>';
-        s += '<path d="' + (inv ? "M312 84H296M302 79L296 84L302 89" : "M312 205H296M302 200L296 205L302 210") + '" fill="none" stroke="var(--eau)" stroke-width="2.4"/>';
-        s += '<path d="' + (inv ? "M296 205H312M306 200L312 205L306 210" : "M296 84H312M306 79L312 84L306 89") + '" fill="none" stroke="var(--eau)" stroke-width="2.4"/>';
+    s += '<rect class="gsol" x="-60" y="' + GE.sol + '" width="640" height="6" rx="3"/>';
+    /* emplacements en pointillés des pièces pas encore montées */
+    if (n < 1) s += '<rect class="ghost" x="' + (ax - 62) + '" y="' + (GE.sol - 27) + '" width="124" height="27"/>';
+    if (n < 2) s += '<path class="ghost" transform="translate(' + ax + "," + GE.yCb + ')" d="M-52,0 H52 V-28 H-52 Z M-68,-88 C-68,-54 -38,-30 0,-30 C38,-30 68,-54 68,-88 Z"/>';
+    if (n < 3) s += '<path class="ghost" transform="translate(' + ax + "," + yB + ')" d="M-13,-150 V-102.3 A52,52 0 1,0 13,-102.3 V-150"/>';
+    if (n < 5) s += '<rect class="ghost" x="' + (GE.st - 5) + '" y="' + (GE.sol - 470) + '" width="10" height="470"/>';
+    if (n < 6) s += '<path class="ghost" transform="translate(' + ax + "," + yR + ')" d="M-28,-224 V-38 H28 V-224 Z"/>';
+    if (n >= 5) s += V.g("statif", { hauteur: 470, base: 118 }, GE.st, GE.sol);
+    if (n >= 1) s += V.g("supportElevateur", {}, ax, GE.sol);
+    if (n >= 2) s += V.g("chauffeBallon", { actif: !!o.heat }, ax, GE.yCb);
+    if (n >= 3) {
+      s += V.g("ballon", { niveau: 0.42, solution: "organique" }, ax, yB);
+      if (o.cloud) s += '<ellipse cx="' + ax + '" cy="' + (yB - 28) + '" rx="40" ry="17" style="fill:var(--v-solide);opacity:' + (0.6 * o.cloud).toFixed(2) + '"/>';
+      if (n >= 4 && wi.pierre) s += '<path class="gs" transform="translate(' + ax + "," + yB + ')" d="M-16,-6 l5,-5 6,3 -2,6z M4,-5 l6,-4 5,5 -5,3z M-5,-10 l4,-3 4,3 -3,3z"/>';
+      if (o.heat) for (i = 0; i < 6; i++) {
+        var gros = !wi.pierre && i % 2 === 0;
+        s += '<circle class="bulle' + (gros ? " bump" : "") + '" cx="' + (ax - 30 + i * 12) + '" cy="' + (yB - 16 - (i % 3) * 9) + '" r="' + (gros ? 8 : 3.2) + '" style="fill:var(--surface);stroke:var(--v-txt);stroke-width:1.4"/>';
       }
     }
-    if (n >= 8 && wi.sommet === "closed" && condOK) s += '<rect class="m" x="208" y="40" width="24" height="14" rx="2"/>';
-    if (heat && n >= 6) {
+    if (condOK) {
+      s += V.g("refrigerant", {}, ax, yR);
+      if (n >= 7 && wi.eau === "inv") [[-18, -190], [18, -172], [-20, -150], [20, -196]].forEach(function (p) { s += '<circle cx="' + (ax + p[0]) + '" cy="' + (yR + p[1]) + '" r="3.2" style="fill:var(--surface);stroke:var(--v-eau-t);stroke-width:1.5"/>'; });
+    }
+    if (n >= 5) {
+      s += V.g("pince", { distance: ax - GE.st, y: yB - 126 - GE.sol, pas: 28 }, GE.st, GE.sol);
+      if (condOK) s += V.g("pince", { distance: ax - GE.st, y: yR - 120 - GE.sol, pas: 54 }, GE.st, GE.sol);
+    }
+    if (condOK && n >= 7) {
+      s += V.tuyau(dIn, 6) + V.tuyau(dOut, 6);
+      if (wi.eau !== "off") {
+        var inv = wi.eau === "inv", st1 = 'fill="none" stroke="var(--v-eau-t)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"';
+        s += '<path class="wflow' + (inv ? "" : " wrev") + '" d="' + dIn + '" fill="none" style="stroke:var(--v-reflet);stroke-width:2;stroke-linecap:round"/><path class="wflow' + (inv ? " wrev" : "") + '" d="' + dOut + '" fill="none" style="stroke:var(--v-reflet);stroke-width:2;stroke-linecap:round"/>';
+        s += '<path ' + st1 + ' d="' + (inv ? "M121,203 L129,219 L137,203" : "M121,219 L129,203 L137,219") + '"/><path ' + st1 + ' d="' + (inv ? "M324,100 L332,84 L340,100" : "M324,84 L332,100 L340,84") + '"/>';
+      }
+    }
+    if (n >= 8 && wi.sommet === "closed" && condOK) s += '<path class="gp" transform="translate(' + ax + "," + yR + ')" d="M-10,-236 H10 L7,-224 H-7 Z"/>';
+    if (o.heat && n >= 3) {
       var escape = !condOK || wi.eau === "off" || wi.eau === "inv" || wi.sommet === "closed";
-      for (i = 0; i < 4; i++) s += '<circle class="vp" cx="' + (214 + (i % 2) * 12) + '" cy="' + (262 - i * 30) + '" r="4" fill="var(--vap)"/>';
-      if (condOK && !escape) for (i = 0; i < 3; i++) s += '<circle class="dr" cx="' + (216 + i * 6) + '" cy="' + (110 + i * 16) + '" r="2.6" fill="var(--eau)"/>';
-      if (escape) for (i = 0; i < 4; i++) s += '<circle class="vp" cx="' + (206 + i * 9) + '" cy="' + (38 - (i % 2) * 8) + '" r="5" fill="var(--vap)"/>';
-    }
-    if (heat && n >= 6) {
+      for (i = 0; i < 4; i++) s += '<circle class="vapeur" cx="' + (ax - 6 + (i % 2) * 12) + '" cy="' + (yB - 100 - i * 28) + '" r="4" style="fill:var(--v-reflet);stroke:var(--v-txt);stroke-width:1.2"/>';
+      if (condOK && !escape) for (i = 0; i < 3; i++) s += '<circle class="goutte" cx="' + (ax - 3 + i * 4) + '" cy="' + (yR - 190 + i * 40) + '" r="2.6" style="fill:var(--v-eau-t)"/>';
+      if (escape) for (i = 0; i < 4; i++) s += '<circle class="vapeur" cx="' + (ax - 14 + i * 9) + '" cy="' + ((condOK ? yR - 244 : yB - 170) - (i % 2) * 8) + '" r="5" style="fill:var(--v-reflet);stroke:var(--v-txt);stroke-width:1.2"/>';
       var msg = !condOK ? "Vapeurs perdues (éthanol inflammable)" : wi.sommet === "closed" ? "Surpression : le bouchon peut sauter !" : wi.eau === "off" ? "Sans eau froide : les vapeurs s’échappent" : wi.eau === "inv" ? "Eau mal répartie : condensation insuffisante" : !wi.pierre ? "Ébullition irrégulière : à-coups, projections" : "";
-      if (msg) s += '<text class="alert" x="14" y="22" style="fill:var(--bad)">' + msg + '</text>';
+      if (msg && n >= 6) s += '<text class="alert" x="-50" y="-44">' + msg + '</text>';
     }
-    if (tags && n >= 8) BADGES.forEach(function (b, k) {
-      s += '<line class="lead-line" x1="' + b[2] + '" y1="' + b[3] + '" x2="' + (b[0] + (b[0] > 200 ? -13 : 13)) + '" y2="' + b[1] + '"/><circle class="badge" cx="' + b[0] + '" cy="' + b[1] + '" r="12"/><text class="badge-t" x="' + b[0] + '" y="' + (b[1] + 4.5) + '">' + (k + 1) + '</text>';
-      if (tags === "name") s += '<text x="' + (b[0] > 200 ? b[0] - 18 : b[0] + 18) + '" y="' + (b[1] - 12) + '" text-anchor="' + (b[0] > 200 ? "end" : "start") + '" style="font-size:12px">' + NAMES[k] + '</text>';
+    if (o.tags && n >= 8) BADGES.forEach(function (b, k) {
+      if (!condOK && (k === 1 || k === 2 || k === 3)) return;   /* le réfrigérant et ses tuyaux sont retirés : rien à désigner */
+      var right = b.side === "R", d = right ? -14 : 14;
+      s += '<line class="lead-line" x1="' + b.tx + '" y1="' + b.ty + '" x2="' + (b.x + d) + '" y2="' + b.y + '"/><circle class="badge" cx="' + b.x + '" cy="' + b.y + '" r="14"/><text class="badge-t" x="' + b.x + '" y="' + (b.y + 5) + '">' + (k + 1) + '</text>';
+      if (o.tags === "name") {
+        if (right) s += '<text class="halo" x="' + (b.x - 20) + '" y="' + (b.y - 14) + '" text-anchor="end">' + NAMES[k] + '</text>';
+        else { var w = k === 3 ? ["Entrée d’eau", "froide"] : [NAMES[k]];
+          w.forEach(function (ln, j) { s += '<text class="halo" x="' + (b.x - 14) + '" y="' + (b.y + 34 + j * 17) + '">' + ln + '</text>'; }); }
+      }
     });
-    return s + "</svg>";
+    return s;
+  }
+  function sceneSVG() {
+    var n = built;
+    var aria = "Schéma du montage à reflux : " + (n === 0 ? "rien n’est encore monté, des emplacements en pointillés indiquent où placer chaque élément." : n + " étape" + (n > 1 ? "s" : "") + " sur 8 montée" + (n > 1 ? "s" : "") + ".");
+    return '<svg class="verrerie' + (heat ? " heat" : "") + '" viewBox="' + VB + '" role="img" aria-label="' + aria + '">' + refluxG({ n: n, heat: heat, wi: wi, cloud: 0, tags: tags }) + "</svg>";
   }
   function redraw() { sceneHost.innerHTML = sceneSVG(); }
 
   function task3() {
     var t = $("#t3");
-    t.innerHTML = taskHead("Le montage à reflux", [chip("rea", "Monter"), chip("app", "Nommer"), chip("ana", "Justifier")]) +
-      '<div class="two"><div class="stack sticky"><div class="scene" id="scene"></div><div class="row"><button type="button" class="primary" id="b-heat" disabled>Chauffer</button><span class="help" id="heat-help">Termine d’abord le montage.</span></div>' +
+    t.innerHTML = taskHead("Le montage à reflux", [chip("rea", "Monter"), chip("ana", "Justifier")]) +
+      '<div class="two wide"><div class="stack sticky"><div class="scene" id="scene"></div><div class="row"><button type="button" class="primary" id="b-heat" disabled>Chauffer</button><span class="help" id="heat-help">Termine d’abord le montage.</span></div>' +
       '<div class="obs" id="obs3" aria-live="polite" data-tone="info"><h2>Observation</h2><p data-obs-text>Monte le dispositif étape par étape : à chaque étape, choisis la bonne pièce. Les pointillés montrent ce qui manque.</p></div></div>' +
       '<div class="stack"><section class="card stack"><h3>Monter, du bas vers le haut</h3><div class="build" id="build"></div></section>' +
-      '<section class="card stack" id="s-name" hidden><div class="head-task"><h3>Légender le schéma</h3>' + chip("app", "Nommer") + '</div><p class="help">Les chiffres sont sur le schéma. Associe chaque numéro à son nom.</p><div class="fields" id="names"></div><div class="fb" id="fb-names" role="status" aria-live="polite" hidden></div><div class="row"><button type="button" class="primary small" id="b-names">Vérifier la légende</button></div></section>' +
+      '<section class="card stack" id="s-name" hidden><div class="head-task"><h3>Légender le schéma</h3>' + chip("app", "Légender") + '</div><p class="help">Les chiffres sont sur le schéma. Associe chaque numéro à son nom.</p><div class="fields" id="names"></div><div class="fb" id="fb-names" role="status" aria-live="polite" hidden></div><div class="row"><button type="button" class="primary small" id="b-names">Vérifier la légende</button></div></section>' +
       '<section class="card stack" id="s-just" hidden><div class="head-task"><h3>Justifier chaque élément</h3>' + chip("ana", "Justifier") + '</div><div class="stack" id="just"></div></section>' +
-      '<section class="card stack" id="s-whatif" hidden><div class="head-task"><h3>Et si on retirait… ?</h3>' + chip("val", "Tester") + '</div><p class="help">Un élément est utile si son absence change quelque chose. Retire-le, chauffe, puis observe.</p><div class="opts" id="wi"></div></section></div></div>';
+      '<section class="card stack" id="s-whatif" hidden><div class="head-task"><h3>Et si on retirait… ?</h3>' + chip("ana", "Prévoir") + " " + chip("val", "Confronter") + '</div><p class="help">Un élément est utile si son absence change quelque chose. Prévois d’abord, puis retire l’élément, chauffe et compare l’observation à ta prévision.</p><div class="opts" id="wi"></div></section></div></div>';
     sceneHost = $("#scene"); redraw();
     var box = $("#build"), steps = [];
     SL.forEach(function (sl, i) {
@@ -548,6 +599,14 @@ table.av td[data-s="ok"] { background: var(--ok-bg); } table.av td[data-s="bad"]
 
   function buildWhatIf() {
     var box = $("#wi");
+    /* Prévision mémorisée (ST.predWi) puis confrontée à l'observation dans explain() et reprise dans le carnet. */
+    var pf = h("fieldset", { class: "q" }, h("legend", { html: "<b>Prévois d’abord :</b> si on retire le réfrigérant et qu’on chauffe, que deviennent les vapeurs d’éthanol ?" })), po = h("div", { class: "opts" });
+    [["a", "Elles retombent quand même dans le ballon"], ["b", "Elles s’échappent du montage"], ["c", "Elles se condensent plus vite"]].forEach(function (o) {
+      var inp = h("input", { type: "radio", name: "predwi", value: o[0] }); if (ST.predWi === o[0]) inp.checked = true;
+      inp.addEventListener("change", function () { ST.predWi = o[0]; explain(); });
+      po.appendChild(h("label", { class: "opt" }, inp, h("span", { text: o[1] })));
+    });
+    pf.appendChild(po); box.parentNode.insertBefore(pf, box);
     function opt(type, name, text, val, chk, fn) {
       var inp = h("input", { type: type, name: name, value: val }); if (chk) inp.checked = true;
       inp.addEventListener("change", function () { fn(inp); redraw(); explain(); });
@@ -564,7 +623,11 @@ table.av td[data-s="ok"] { background: var(--ok-bg); } table.av td[data-s="bad"]
     if (!ST.build) return;
     var m, tone = "info";
     if (!heat) m = "Règle les options puis clique sur <b>Chauffer</b> pour voir la conséquence.";
-    else if (!wi.cond) { m = "<b>Sans réfrigérant,</b> les vapeurs d’éthanol et d’eau quittent le ballon : on perd des réactifs et on répand des vapeurs inflammables. C’est ce que le reflux évite."; tone = "bad"; }
+    else if (!wi.cond) {
+      m = "<b>Sans réfrigérant,</b> les vapeurs d’éthanol et d’eau quittent le ballon : on perd des réactifs et on répand des vapeurs inflammables. C’est ce que le reflux évite." +
+        (ST.predWi ? "<br><b>Ta prévision :</b> « " + PW[ST.predWi] + " » : " + (ST.predWi === "b" ? "confirmée par l’observation." : "pas confirmée. Qu’est-ce qui t’avait fait penser cela ?") : "<br>Tu n’as pas encore fait de prévision (liste ci-dessus) : fais-la, puis recommence le test.");
+      tone = "bad";
+    }
     else if (wi.sommet === "closed") { m = "<b>Haut bouché :</b> la pression monte dans un système fermé que l’on chauffe. Danger : projection du bouchon, voire explosion du ballon."; tone = "bad"; }
     else if (wi.eau === "off") { m = "<b>Sans eau froide,</b> le réfrigérant ne condense plus les vapeurs : elles s’échappent par le haut, comme sans réfrigérant."; tone = "bad"; }
     else if (wi.eau === "inv") { m = "<b>Eau entrant par le haut :</b> la double paroi ne se remplit pas entièrement, des poches d’air refroidissent mal. Une partie des vapeurs peut s’échapper."; tone = "warn"; }
@@ -575,34 +638,40 @@ table.av td[data-s="ok"] { background: var(--ok-bg); } table.av td[data-s="bad"]
 
   /* ================= Tâche 4 : réaliser la synthèse ================= */
   var tabsApi, t4Built = false, t4Ready = false, runNo = 0;
-  var LAB = { prep: "Trois éprouvettes graduées contenant la soude, l’huile et l’éthanol prélevés", reflux: "Ballon chauffé à reflux dont le mélange change d’aspect", relarg: "Bécher d’eau salée avec le savon solide qui surnage",
+  var LAB = { prep: "Trois éprouvettes graduées contenant la soude, l’huile et l’éthanol prélevés", reflux: "Montage à reflux complet : ballon chauffé dont le mélange se trouble, réfrigérant parcouru par l’eau", relarg: "Bécher d’eau salée avec le savon solide qui surnage",
               filtre: "Dispositif de filtration sous vide : Büchner posé sur une fiole à vide reliée à la trompe à eau", mousse: "Tube à essais contenant de l’eau et du savon, avec de la mousse", pesee: "Balance électronique portant le savon" };
   function sc4(stage, p, lab) {
-    var s = '<svg viewBox="0 0 360 260" role="img" aria-label="' + LAB[stage] + '"><rect x="0" y="232" width="360" height="28" fill="var(--bg)"/>', i;
+    var s = '<svg class="verrerie' + (stage === "reflux" && p < 1 ? " heat" : "") + '" viewBox="' + (stage === "reflux" ? VB : stage === "filtre" ? "60 150 320 215" : "0 0 360 262") + '" role="img" aria-label="' + LAB[stage] + '">', i;
     if (stage === "prep") {
-      [[ST.vOH, "Soude", "var(--eau)"], [ST.vOil, "Huile", "var(--liq)"], [ST.vEt, "Éthanol", "var(--vap)"]].forEach(function (c, k) {
-        var x = 40 + k * 110, hh = Math.max(2, c[0] / 50 * 150);
-        s += '<rect x="' + x + '" y="' + (230 - hh) + '" width="40" height="' + hh + '" style="fill:' + c[2] + ';fill-opacity:.5"/><path class="g" d="M' + x + ' 70V230H' + (x + 40) + 'V70"/>';
-        s += '<text x="' + (x + 20) + '" y="252" text-anchor="middle">' + c[1] + '</text><text x="' + (x + 20) + '" y="' + (222 - hh) + '" text-anchor="middle" style="font-weight:700">' + fmt(c[0], 0) + ' mL</text>';
+      s += '<rect class="gsol" x="0" y="215" width="360" height="6" rx="3"/>';
+      [[ST.vOH, "Soude", "eau"], [ST.vOil, "Huile", "organique"], [ST.vEt, "Éthanol", "eau"]].forEach(function (c, k) {
+        var x = 70 + k * 110;
+        s += V.g("eprouvette", { niveau: c[0] / 50, solution: c[2] }, x, 215);
+        s += '<text x="' + x + '" y="237" text-anchor="middle">' + c[1] + '</text><text x="' + x + '" y="254" text-anchor="middle" style="font-weight:700">' + fmt(c[0], 0) + ' mL</text>';
       });
     } else if (stage === "reflux") {
-      s += '<path class="m" d="M100 232V196Q100 186 110 186H250Q260 186 260 196V232Z"/><circle cx="180" cy="140" r="52" style="fill:var(--surface)"/>';
-      s += '<g clip-path="inset(0)"><path d="M130 150A52 52 0 0 0 230 150Z" style="fill:color-mix(in srgb, var(--liq-end) ' + Math.round(p * 100) + '%, var(--liq));fill-opacity:.7"/></g>';
-      s += '<path class="g" d="M170 40V89A52 52 0 1 0 190 89V40"/><text x="180" y="22" text-anchor="middle">Reflux : ' + fmt(lab || 0, 0) + ' min</text>';
-      if (p < 1) for (i = 0; i < 4; i++) s += '<circle cx="' + (155 + i * 16) + '" cy="' + (165 - (i % 2) * 10) + '" r="3" fill="var(--surface)" stroke="var(--vap)"/>';
+      s += refluxG({ n: 8, heat: p < 1, wi: WI0, cloud: Math.min(1, p / 0.9), tags: null });
+      s += '<text x="-50" y="-34" style="font-weight:700;font-size:24px">Reflux : ' + fmt(lab || 0, 0) + ' min</text>';
     } else if (stage === "relarg") {
-      s += '<path class="g" d="M90 80V230H270V80"/><rect class="eau" x="92" y="130" width="176" height="100"/><text x="180" y="200" text-anchor="middle">Eau salée saturée</text>';
-      s += '<ellipse cx="180" cy="124" rx="' + (60 * p) + '" ry="' + (11 * p) + '" style="fill:var(--liq-end);stroke:var(--muted)"/>' + (p > 0.9 ? '<text x="180" y="104" text-anchor="middle" style="font-weight:700">Savon solide (surnage)</text>' : "");
+      s += '<rect class="gsol" x="0" y="200" width="360" height="6" rx="3"/><g transform="translate(180,200) scale(1.5)">' + V.g("becher", { niveau: 0.62, solution: "eau" }, 0, 0) + "</g>";
+      s += '<ellipse cx="180" cy="' + (200 - 62 * 1.5 - 5) + '" rx="' + (52 * p).toFixed(1) + '" ry="' + (9 * p).toFixed(1) + '" style="fill:var(--v-solide);stroke:var(--v-trait);stroke-width:2"/>';
+      s += '<text x="180" y="226" text-anchor="middle">Eau salée saturée</text>' + (p > 0.9 ? '<text x="180" y="248" text-anchor="middle" style="font-weight:700">Savon solide (surnage)</text>' : "");
     } else if (stage === "filtre") {
-      s += '<path class="g" d="M110 50H250L205 98H155Z"/><line x1="130" y1="62" x2="230" y2="62" stroke="var(--muted)" stroke-width="3"/><rect class="g" x="165" y="98" width="30" height="24"/><rect class="m" x="160" y="120" width="40" height="10" rx="2"/><path class="g" d="M170 130V150L115 225Q110 232 120 232H240Q250 232 245 225L190 150V130"/><path class="g" d="M236 160H290" style="stroke-width:5"/>';
-      [[60, 62], [60, 112], [60, 195], [330, 160]].forEach(function (b, k) { s += '<circle class="badge" cx="' + b[0] + '" cy="' + b[1] + '" r="12"/><text class="badge-t" x="' + b[0] + '" y="' + (b[1] + 4.5) + '">' + (k + 1) + '</text><line class="lead-line" x1="' + (b[0] + (k < 3 ? 12 : -12)) + '" y1="' + b[1] + '" x2="' + [128, 160, 170, 290][k] + '" y2="' + b[1] + '"/>'; });
-      if (p > 0) s += '<ellipse cx="180" cy="58" rx="' + (40 * p) + '" ry="' + (6 * p) + '" style="fill:var(--liq-end);stroke:var(--muted)"/>';
+      var sol_ = 350, ax = 190, tx = 340, nz = [ax + 44, sol_ - 104];
+      s += '<rect class="gsol" x="60" y="' + sol_ + '" width="320" height="6" rx="3"/>' +
+        V.g("fioleVide", { niveau: 0.12 + 0.3 * p, solution: "eau" }, ax, sol_) + V.g("buchner", { solide: p > 0.35, niveau: 0.6 * (1 - p), solution: "eau" }, ax, sol_ - 122) +
+        '<path class="gm" d="M' + (tx - 9) + "," + (sol_ - 150) + " H" + (tx + 9) + " V" + (sol_ - 78) + " L" + (tx + 4) + "," + (sol_ - 66) + " V" + (sol_ - 40) + " H" + (tx - 4) + " V" + (sol_ - 66) + " L" + (tx - 9) + "," + (sol_ - 78) + ' Z"/>' +
+        '<path class="gm" d="M' + (tx - 22) + "," + (sol_ - 100) + " H" + (tx - 9) + " V" + (sol_ - 90) + " H" + (tx - 22) + ' Z"/>' +
+        V.tuyau("M" + (nz[0] + 2) + "," + nz[1] + " C" + (nz[0] + 60) + "," + nz[1] + " " + (tx - 70) + "," + (sol_ - 95) + " " + (tx - 20) + "," + (sol_ - 95), 6);
+      [[292, 176, 222, 196], [84, 168, 150, 172], [84, 300, 162, 300], [356, 172, 346, 214]].forEach(function (b, k) {
+        s += '<line class="lead-line" x1="' + b[2] + '" y1="' + b[3] + '" x2="' + (b[0] + (b[0] > b[2] ? -14 : 14)) + '" y2="' + b[1] + '"/><circle class="badge" cx="' + b[0] + '" cy="' + b[1] + '" r="14"/><text class="badge-t" x="' + b[0] + '" y="' + (b[1] + 5) + '">' + (k + 1) + '</text>';
+      });
     } else if (stage === "mousse") {
-      s += '<path class="g" d="M150 40V220Q150 232 180 232Q210 232 210 220V40"/><rect class="eau" x="152" y="130" width="56" height="98"/>';
-      for (i = 0; i < 14 * p; i++) s += '<circle cx="' + (158 + (i * 17) % 44) + '" cy="' + (124 - Math.floor(i / 3) * 12) + '" r="' + (6 + (i % 3)) + '" style="fill:var(--surface);stroke:var(--vap)"/>';
+      s += '<rect class="gsol" x="0" y="225" width="360" height="6" rx="3"/><g transform="translate(180,225) scale(2)">' + V.g("tubeEssai", { niveau: 0.5, solution: "eau" }, 0, 0);
+      for (i = 0; i < 14 * p; i++) s += '<circle cx="' + (-6 + (i * 7) % 13) + '" cy="' + (-50 - Math.floor(i / 3) * 9) + '" r="' + (3.4 + (i % 3) * 0.7) + '" style="fill:var(--surface);stroke:var(--v-txt);stroke-width:1"/>';
+      s += "</g>" + '<text x="180" y="252" text-anchor="middle">Eau distillée et savon</text>';
     } else if (stage === "pesee") {
-      s += '<rect class="m" x="70" y="196" width="220" height="30" rx="6"/><rect class="m" x="110" y="184" width="140" height="10" rx="2"/><rect x="200" y="204" width="76" height="16" rx="3" style="fill:var(--lcd-bg)"/><text x="238" y="217" text-anchor="middle" style="fill:var(--lcd-fg);font:600 12px var(--font-data)">' + (lab || "0,00 g") + '</text>';
-      s += '<ellipse cx="180" cy="176" rx="40" ry="13" style="fill:var(--liq-end);stroke:var(--muted)"/>';
+      s += '<rect class="gsol" x="0" y="215" width="360" height="6" rx="3"/><g transform="translate(180,215) scale(2.2)">' + V.g("balance", { lecture: lab || "0,00 g" }, 0, 0) + V.g("verreMontre", { solide: true }, 0, -40) + "</g>";
     }
     return s + "</svg>";
   }
@@ -610,7 +679,7 @@ table.av td[data-s="ok"] { background: var(--ok-bg); } table.av td[data-s="bad"]
   function task4() {
     var t = $("#t4"); t.textContent = ""; t4Built = true; runNo += 1;
     var run = runNo, localT = ST.t, stage = "prep", sceneEl, gate;
-    t.innerHTML = taskHead("Réaliser la synthèse", [chip("rea", "Manipuler"), chip("ana", "Prévoir"), chip("val", "Mesurer")]);
+    t.innerHTML = taskHead("Réaliser la synthèse", [chip("rea", "Manipuler et peser"), chip("ana", "Prévoir")]);
     var wrap = h("div", { class: "two" }), left = h("div", { class: "stack sticky" }), right = h("div", { class: "stack" });
     sceneEl = h("div", { class: "scene" }); left.appendChild(sceneEl);
     var obs = h("div", { class: "obs", id: "obs4", "aria-live": "polite", "data-tone": "info" }, h("h2", { text: "Observation" }), h("p", { "data-obs-text": "", text: "Suis le protocole étape par étape." }));
@@ -619,7 +688,8 @@ table.av td[data-s="ok"] { background: var(--ok-bg); } table.av td[data-s="bad"]
     function say(tone, m) { S.observe(obs, tone, m); }
     paint("prep", 0);
 
-    gate = h("div", { class: "obs", "data-tone": "warn" }, h("p", { html: "<b>Avant de commencer :</b> il faut avoir " + (ST.epi ? "" : "répondu aux questions de sécurité (tâche 1) et ") + (ST.build ? "" : "terminé le montage à reflux (tâche 3). ") }), h("div", { class: "row" }, h("button", { type: "button", class: "small", text: "Aller à la tâche " + (ST.epi ? 3 : 1), onclick: function () { tabsApi.select(ST.epi ? "3" : "1"); } })));
+    /* Verrou justifié : on ne manipule pas de soude concentrée sans avoir identifié les risques, et le montage à reflux est celui que l'on va utiliser. */
+    gate = h("div", { class: "obs", "data-tone": "warn" }, h("p", { html: "<b>Avant de commencer :</b> il faut avoir " + (ST.epi ? "" : "choisi les précautions de la tâche 1 (on ne manipule pas de soude concentrée sans avoir identifié les risques) et ") + (ST.build ? "" : "terminé le montage à reflux de la tâche 3 (c’est celui qui sert ici). ") }), h("div", { class: "row" }, h("button", { type: "button", class: "small", text: "Aller à la tâche " + (ST.epi ? 3 : 1), onclick: function () { tabsApi.select(ST.epi ? "3" : "1"); } })));
     var ready = ST.epi && ST.build; t4Ready = ready; if (!ready) right.appendChild(gate);
     var steps = [];
     function bstep(n, title, node) {
@@ -677,7 +747,7 @@ table.av td[data-s="ok"] { background: var(--ok-bg); } table.av td[data-s="bad"]
       bRel.disabled = true; var t0 = performance.now();
       (function tk(now) { var p = Math.min(1, (now - t0) / (S.reducedMotion ? 10 : 1500)); paint("relarg", p); if (p < 1) requestAnimationFrame(tk); })(t0);
       say("ok", "Le savon apparaît à la surface de l’eau salée, à l’état solide.");
-      mcq(cq, { legend: "Le savon (masse volumique 0,99 g·mL⁻¹) apparaît à la surface, solide. Pourquoi ? " + chip("ana", "Expliquer"),
+      mcq(cq, { legend: "Le savon (masse volumique 0,99 g·mL⁻¹) apparaît à la surface, solide. Pourquoi ? " + chip("ana", "Raisonner"),
         explain: "Le savon n’est pas (ou très peu) soluble dans l’eau salée : il précipite sous forme de solide, et sa masse volumique est inférieure à celle de l’eau salée : il surnage.",
         onOk: function () { finish(2); unlock(3); },
         options: [{ t: "Il est peu soluble dans l’eau salée (il précipite) et moins dense qu’elle : il surnage", ok: true },
@@ -716,7 +786,7 @@ table.av td[data-s="ok"] { background: var(--ok-bg); } table.av td[data-s="bad"]
       bMou.disabled = true; var t0 = performance.now();
       (function tk(now) { var p = Math.min(1, (now - t0) / (S.reducedMotion ? 10 : 1200)); paint("mousse", p); if (p < 1) requestAnimationFrame(tk); })(t0);
       say("ok", "Après agitation, une mousse abondante se forme.");
-      mcq(eq, { legend: "Qu’observes-tu, et que peux-tu en conclure ? " + chip("val", "Conclure"),
+      mcq(eq, { legend: "Qu’observes-tu, et que peux-tu en conclure ? " + chip("val", "Confronter"),
         explain: "On observe la formation de mousse : cela confirme que la substance synthétisée est un savon, car il a des propriétés moussantes.",
         onOk: function () { ST.mousse = true; finish(4); unlock(5); },
         options: [{ t: "Une mousse se forme : cela confirme qu’on a synthétisé un savon", ok: true },
@@ -741,7 +811,7 @@ table.av td[data-s="ok"] { background: var(--ok-bg); } table.av td[data-s="bad"]
     bWeigh.addEventListener("click", function () {
       var dry = dOpt.querySelector("input:checked").value === "1", C = chem(), m0 = dry ? C.mDry : C.mWet, m = Bruit.appliquer(m0);
       lcd.set(m); paint("pesee", 1, fmt(m, 2) + " g");
-      ST.weighs.push({ run: run, t: ST.t, dry: dry, m: m, nTh: C.nTh }); ST.mExp = m; ST.dry = dry;
+      ST.weighs.push({ run: run, t: ST.t, dry: dry, m: m, nTh: C.nTh, vOH: ST.vOH, vOil: ST.vOil, vEt: ST.vEt }); ST.mExp = m; ST.dry = dry;
       tbl.add({ run: run, t: ST.t, etat: dry ? "sec" : "humide", m: m });
       say(dry ? "info" : "warn", dry ? "Masse de savon sec : <b>" + fmt(m, 2) + " g</b>. Tu peux la peser encore, ou calculer le rendement (tâche 5)." : "Masse de savon <b>humide</b> : " + fmt(m, 2) + " g. Elle contient encore de l’eau : le rendement calculé avec elle sera trop optimiste.");
       markDone(4);
@@ -799,7 +869,7 @@ table.av td[data-s="ok"] { background: var(--ok-bg); } table.av td[data-s="bad"]
   function task5() {
     var C = chem(), w = lastW(), sg = [ST.vOH, ST.vOil, ST.weighs.length, w && w.m].join("|");
     if (sg === t5sig) return; t5sig = sg; need5 = { R: false, c: false };
-    var t = $("#t5"); t.innerHTML = taskHead("Calculer le rendement", [chip("rea", "Calculer"), chip("val", "Commenter")]);
+    var t = $("#t5"); t.innerHTML = taskHead("Calculer le rendement", [chip("rea", "Calculer"), chip("val", "Juger")]);
     if (!w) { t.insertAdjacentHTML("beforeend", '<div class="obs" data-tone="warn"><p><b>Il faut une pesée.</b> Réalise la synthèse et pèse le savon (tâche 4).</p></div>'); t5sig = ""; return; }
     var m = rr(w.m), Rv = (m / CH.Msav) / C.nTh * 100;
     t.insertAdjacentHTML("beforeend",
@@ -829,7 +899,7 @@ table.av td[data-s="ok"] { background: var(--ok-bg); } table.av td[data-s="bad"]
     var q3 = box("3. Quantité théorique et quantité obtenue", chip("rea", "Calculer"));
     S.defi(q3, { question: "Quantité théorique de savon, <b>n<sub>th</sub> = 3 x<sub>max</sub></b>", unit: "mol", answer: C.nTh, tolerance: 0.02, hint: "Le coefficient du savon dans l’équation est 3.", explain: "n<sub>th</sub> = 3 × " + sig(C.xmax, 3) + " = " + sig(C.nTh, 3) + " mol." });
     S.defi(q3, { question: "Quantité de savon obtenue, <b>n<sub>exp</sub> = m / M</b> avec m = " + fmt(m, 2) + " g", unit: "mol", answer: m / CH.Msav, tolerance: 0.02, hint: "M(savon) = 304 g·mol⁻¹.", explain: "n<sub>exp</sub> = " + fmt(m, 2) + " / 304 = " + sig(m / CH.Msav, 3) + " mol." });
-    var q4 = box("4. Rendement", chip("rea", "Calculer") + " " + chip("val", "Commenter"));
+    var q4 = box("4. Rendement", chip("rea", "Calculer") + " " + chip("val", "Juger"));
     S.defi(q4, { question: "Rendement <b>R = n<sub>exp</sub> / n<sub>th</sub> × 100</b>", unit: "%", answer: Rv, tolerance: 0.02, hint: "Divise n(exp) par n(th), puis multiplie par 100.", explain: "R = " + sig(m / CH.Msav, 3) + " / " + sig(C.nTh, 3) + " × 100 = " + fmt(Rv, 1) + " %.", onResult: function (ok) { if (ok) { need5.R = true; ok5(); } } });
     var bins = Rv > 100.5 ? 3 : Rv >= 80 ? 0 : Rv >= 40 ? 1 : 2;
     mcq(q4, { legend: "Ce rendement est-il plausible ? Comment le commenter ?", onOk: function () { need5.c = true; ok5(); },
@@ -839,16 +909,79 @@ table.av td[data-s="ok"] { background: var(--ok-bg); } table.av td[data-s="bad"]
 
   /* ================= Tâche 6 : bilan ================= */
   var PRED = { lt50: "moins de 50 %", mid: "entre 50 % et 80 %", gt80: "plus de 80 %" }, CERT = { sur: "plutôt sûr·e", moyen: "moyennement sûr·e", pas: "je devinais" };
+  var PW = { a: "elles retombent quand même dans le ballon", b: "elles s’échappent du montage", c: "elles se condensent plus vite" };
+  function Rof(x) { return rr(x.m) / CH.Msav / x.nTh * 100; }
+  function esc(x) { return String(x).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function groups() {
+    var g = {};
+    ST.weighs.forEach(function (x) { var k = [x.vOH, x.vOil, x.vEt, x.t, x.dry].join("|"); (g[k] = g[k] || []).push(x); });
+    return Object.keys(g).map(function (k) { return g[k]; });
+  }
+  /* Dispersion de la balance : le groupe le plus fourni de pesées faites dans les mêmes conditions. */
+  function dispersion() {
+    var gs = groups().filter(function (g) { return g.length >= 2; }).sort(function (a, b) { return b.length - a.length; });
+    if (!gs.length) return null;
+    var g = gs[0], ms = g.map(function (x) { return rr(x.m); }), mn = Math.min.apply(null, ms), mx = Math.max.apply(null, ms);
+    return { g: g, n: g.length, mn: mn, mx: mx, dm: mx - mn, dR: (mx - mn) / CH.Msav / g[0].nTh * 100 };
+  }
+  function carnetData() {
+    var w = lastW(), P = [];
+    P.push(["Problématique", ST.notes.prob || "—"]);
+    P.push(["Montage à reflux", ST.build ? NAMES.join(", ") : "non terminé"]);
+    if (ST.predWi) P.push(["Prévision « sans réfrigérant »", "Les vapeurs d’éthanol : " + PW[ST.predWi]]);
+    if (!w) return P;
+    var C = chemFor(w.vOH, w.vOil, w.t), R = Rof(w), d = dispersion();
+    P.push(["Prévision du rendement", (PRED[ST.pred] || "—") + " (certitude : " + (CERT[ST.cert] || "—") + ")"]);
+    P.push(["Conditions de la dernière synthèse", "soude " + w.vOH + " mL, huile " + w.vOil + " mL, éthanol " + w.vEt + " mL ; reflux " + w.t + " min"]);
+    P.push(["Calculs", "n(oléine) = " + sig(C.nOil, 3) + " mol ; n(soude) = " + sig(C.nOH, 3) + " mol ; réactif limitant : " + C.lim + " ; x_max = " + sig(C.xmax, 3) + " mol\nn_th = " + sig(C.nTh, 3) + " mol ; m = " + fmt(rr(w.m), 2) + " g (" + (w.dry ? "sec" : "humide") + ") ; n_exp = " + sig(rr(w.m) / CH.Msav, 3) + " mol\nR = " + fmt(R, 1) + " %"]);
+    P.push(["Toutes mes pesées", ST.weighs.map(function (x) { return "essai " + x.run + " : reflux " + x.t + " min, savon " + (x.dry ? "sec" : "humide") + ", m = " + fmt(rr(x.m), 2) + " g, R = " + fmt(Rof(x), 1) + " %"; }).join("\n")]);
+    if (d && d.dm > 0) P.push(["Dispersion des pesées", d.n + " pesées dans les mêmes conditions, de " + fmt(d.mn, 2) + " à " + fmt(d.mx, 2) + " g, soit environ " + fmt(d.dR, 1) + " points de rendement"]);
+    if (ST.notes.ecart) P.push(["Ma prévision et mon résultat", ST.notes.ecart]);
+    P.push(["Phrase sur le reflux", ST.notes.phrase || "—"]);
+    P.push(["Conclusion", ST.notes.concl || "—"]);
+    return P;
+  }
+  function carnetText() { return "Synthèse d’un savon : mon carnet\n\n" + carnetData().map(function (x) { return "## " + x[0] + "\n" + x[1]; }).join("\n\n") + "\n"; }
+  function carnetHtml() { return "<h1>Synthèse d’un savon : mon carnet</h1>" + carnetData().map(function (x) { return "<h2>" + esc(x[0]) + '</h2><p style="white-space:pre-wrap">' + esc(x[1]) + "</p>"; }).join(""); }
+
   function task6() {
-    var t = $("#t6"), w = lastW(); t.innerHTML = taskHead("Bilan : valider et communiquer", [chip("val", "Comparer"), chip("com", "Conclure")]);
+    var t = $("#t6"), w = lastW(); t.innerHTML = taskHead("Bilan : valider et communiquer", [chip("val", "Relire ma prévision"), chip("com", "Conclure")]);
     if (!w) { t.insertAdjacentHTML("beforeend", '<div class="obs" data-tone="warn"><p><b>Il faut au moins une pesée</b> pour faire le bilan (tâche 4).</p></div>'); return; }
-    var Rf = function (x) { return rr(x.m) / CH.Msav / x.nTh * 100; }, R = Rf(w), bin = R < 50 ? "lt50" : R <= 80 ? "mid" : "gt80";
-    var rows = ST.weighs.map(function (x, i) { return "<tr><td>" + x.run + "</td><td>" + fmt(x.t, 0) + "</td><td>" + (x.dry ? "sec" : "humide") + "</td><td>" + fmt(x.m, 2) + "</td><td>" + (Rf(x) > 100 ? "<b class='pill-bad'>" + fmt(Rf(x), 1) + " (impossible)</b>" : fmt(Rf(x), 1)) + "</td></tr>"; }).join("");
+    var R = Rof(w), bin = R < 50 ? "lt50" : R <= 80 ? "mid" : "gt80";
+    var rows = ST.weighs.map(function (x) { return "<tr><td>" + x.run + "</td><td>" + fmt(x.t, 0) + "</td><td>" + (x.dry ? "sec" : "humide") + "</td><td>" + fmt(x.m, 2) + "</td><td>" + (Rof(x) > 100 ? "<b class='pill-bad'>" + fmt(Rof(x), 1) + " (impossible)</b>" : fmt(Rof(x), 1)) + "</td></tr>"; }).join("");
     t.insertAdjacentHTML("beforeend",
-      '<section class="card stack"><h3>Ta prévision et ton résultat</h3><div class="obs" data-tone="' + (ST.pred === bin ? "ok" : "warn") + '"><p>Tu avais prévu un rendement <b>' + (PRED[ST.pred] || "(non précisé)") + '</b> (' + (CERT[ST.cert] || "certitude non indiquée") + '). Tu obtiens <b>R = ' + fmt(R, 1) + ' %</b>. ' + (ST.pred === bin ? "Ta prévision est confirmée." : "Ta prévision n’est pas confirmée : qu’est-ce qui t’a surpris·e ?") + '</p></div>' +
+      '<section class="card stack" id="pq"><div class="head-task"><h3>Ta prévision et ton résultat</h3>' + chip("val", "Relire ma prévision") + '</div><div class="obs" data-tone="' + (ST.pred === bin ? "ok" : "warn") + '"><p>Tu avais prévu un rendement <b>' + (PRED[ST.pred] || "(non précisé)") + '</b> (' + (CERT[ST.cert] || "certitude non indiquée") + '). Tu obtiens <b>R = ' + fmt(R, 1) + ' %</b>. ' + (ST.pred === bin ? "Ta prévision est confirmée." : "Ta prévision n’est pas confirmée.") + '</p></div>' +
       '<div class="tablewrap"><table class="mesures"><caption>Toutes tes pesées</caption><thead><tr><th scope="col">Essai</th><th scope="col">Reflux (min)</th><th scope="col">État</th><th scope="col">m (g)</th><th scope="col">R (%)</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
-      '<p class="help">Au laboratoire, une même synthèse ne donne jamais exactement la même masse : la balance elle-même fluctue. Compare tes essais.</p></section><section class="card stack" id="vq"><h3>Interpréter l’écart à 100 %</h3></section><section class="card stack" id="cq"><h3>Rédiger ta conclusion</h3></section>');
-    var vq = $("#vq"), cq = $("#cq");
+      '<div class="field"><label for="ecart">En une phrase : qu’est-ce qui s’accorde, ou qu’est-ce qui te surprend, entre ta prévision et ton résultat ?</label><textarea class="nin" id="ecart" rows="2" placeholder="Je pensais… mais j’obtiens… parce que…"></textarea></div></section>' +
+      '<section class="card stack" id="dq"><div class="head-task"><h3>Juger la dispersion des pesées</h3>' + chip("val", "Juger un écart") + '</div></section>' +
+      '<section class="card stack" id="vq"><div class="head-task"><h3>Interpréter l’écart à 100 %</h3>' + chip("val", "Juger un écart") + '</div></section>' +
+      '<section class="card stack" id="cq"><div class="head-task"><h3>Rédiger ta conclusion</h3>' + chip("com", "Conclure") + '</div></section>' +
+      '<section class="card stack hide-print" id="kq"><div class="head-task"><h3>Ton carnet</h3>' + chip("com", "Présenter la démarche") + '</div></section>');
+    var ecart = $("#ecart"); ecart.value = ST.notes.ecart || "";
+    ecart.addEventListener("input", function () { ST.notes.ecart = ecart.value; refreshPrev(); });
+
+    /* Dispersion : la balance fluctue à chaque pesée ; on en tire une règle pour comparer des essais. */
+    var dq = $("#dq"), d = dispersion();
+    if (!d || !Bruit.actif() || d.dm <= 0) {
+      dq.appendChild(h("div", { class: "obs", "data-tone": "info" }, h("p", { html: !Bruit.actif() ? "<b>Mode « Modèle théorique » :</b> la balance est parfaite, il n’y a pas de dispersion à étudier. Décoche « Modèle théorique » dans la tâche 4, pèse le même savon deux fois ou plus, puis reviens ici." : "<b>Il manque des pesées répétées.</b> Dans la tâche 4, pèse <b>plusieurs fois le même savon</b> (même état, mêmes volumes, même durée de reflux), puis reviens ici juger l’écart entre tes pesées." }),
+        h("div", { class: "row" }, h("button", { type: "button", class: "small", text: "Aller à la tâche 4", onclick: function () { tabsApi.select("4"); } }))));
+    } else {
+      ST.notes.dR = d.dR;
+      dq.appendChild(h("p", { html: "Tu as pesé <b>" + d.n + " fois</b> le même savon : les valeurs vont de <b>" + fmt(d.mn, 2) + " g</b> à <b>" + fmt(d.mx, 2) + " g</b>. La synthèse n’a pas changé : cet écart vient de la mesure." }));
+      S.defi(dq, { question: "Traduis cette étendue en rendement : <b>ΔR = (m<sub>max</sub> − m<sub>min</sub>) / M(savon) / n<sub>th</sub> × 100</b>, avec n<sub>th</sub> = " + sig(d.g[0].nTh, 3) + " mol", unit: "points de %", answer: d.dR, tolerance: 0.03, hint: "Convertis d’abord l’écart de masse en quantité de matière (÷ 304 g·mol⁻¹), puis divise par n_th.", explain: "ΔR = " + fmt(d.dm, 2) + " / 304 / " + sig(d.g[0].nTh, 3) + " × 100 = " + fmt(d.dR, 1) + " points." });
+      mcq(dq, { legend: "Tu veux comparer le rendement de deux durées de reflux. À partir de quel écart entre les deux rendements juges-tu la différence <b>significative</b> ?",
+        explain: "Si l’écart entre deux essais est du même ordre que la dispersion de la mesure (ici ≈ " + fmt(d.dR, 1) + " point), il peut venir de la seule balance. On exige un écart nettement plus grand (au moins deux à trois fois la dispersion) pour conclure.",
+        options: [{ t: "Un écart nettement supérieur à ΔR (≈ " + fmt(d.dR, 1) + " point), deux à trois fois plus grand", ok: true },
+          { t: "Dès qu’il y a le moindre écart, même inférieur à ΔR", why: "Un écart plus petit que la dispersion peut venir de la seule balance : on ne peut pas l’attribuer à la durée du reflux." },
+          { t: "Jamais : la balance fluctue, donc aucune comparaison n’est possible", why: "La dispersion est petite devant les écarts entre des durées de reflux très différentes (plusieurs dizaines de points) : la comparaison reste possible, à condition de la faire avec un écart assez grand." }] });
+      var gs = groups().filter(function (g) { return g[0] !== d.g[0]; });
+      if (gs.length) {
+        var o = gs[gs.length - 1], Ro = o.reduce(function (a, x) { return a + Rof(x); }, 0) / o.length, Rd = d.g.reduce(function (a, x) { return a + Rof(x); }, 0) / d.g.length, e = Math.abs(Ro - Rd);
+        dq.appendChild(h("div", { class: "obs", "data-tone": e > 2 * d.dR ? "ok" : "warn" }, h("p", { html: "<b>Application :</b> ton essai à " + fmt(d.g[0].t, 0) + " min (" + (d.g[0].dry ? "sec" : "humide") + ") donne R ≈ " + fmt(Rd, 1) + " %, celui à " + fmt(o[0].t, 0) + " min (" + (o[0].dry ? "sec" : "humide") + ") donne R ≈ " + fmt(Ro, 1) + " %. L’écart (" + fmt(e, 1) + " points) vaut " + fmt(e / d.dR, 0) + " fois la dispersion de la balance : " + (e > 2 * d.dR ? "il ne vient pas de la seule mesure." : "il est trop petit pour conclure.") })));
+      }
+    }
+
+    var vq = $("#vq"), cq = $("#cq"), kq = $("#kq");
     checks(vq, { legend: "Coche toutes les causes qui peuvent expliquer un rendement <b>inférieur</b> à 100 % :",
       options: [{ t: "Des pertes de savon lors des transferts et de la filtration", ok: true }, { t: "Une partie du savon reste dissoute (il est peu soluble, pas insoluble, dans l’eau salée)", ok: true },
         { t: "Une durée de chauffage à reflux trop courte (réaction incomplète)", ok: true },
@@ -858,22 +991,36 @@ table.av td[data-s="ok"] { background: var(--ok-bg); } table.av td[data-s="bad"]
     mcq(vq, { legend: "Pourquoi sèche-t-on le savon avant de le peser ?",
       explain: "L’eau restante augmente la masse pesée : le rendement serait surestimé, voire supérieur à 100 %.",
       options: [{ t: "Pour ne peser que le savon : l’eau restante fausserait n_exp et donc R", ok: true }, { t: "Pour accélérer la saponification", why: "La saponification est terminée avant la filtration : le séchage n’intervient pas sur la réaction." }, { t: "Pour transformer le savon en glycérol", why: "Le glycérol est l’autre produit de la réaction ; le séchage ne transforme rien." }] });
+
     var ta = h("textarea", { class: "nin", id: "concl", rows: 4, placeholder: "Mon rendement est de … %. Il est … car … Pour l’améliorer, je pourrais …" }); ta.value = ST.notes.concl || "";
-    ta.addEventListener("input", function () { ST.notes.concl = ta.value; });
-    var bCp = h("button", { type: "button", class: "primary", text: "Copier mon carnet" }), st = h("p", { class: "status", "aria-live": "polite" });
-    cq.appendChild(h("div", { class: "field" }, h("label", { for: "concl", html: "Rédige ta conclusion : rendement obtenu, jugement, deux causes possibles de perte, une amélioration. " + chip("com", "Rédiger") }), ta));
-    cq.appendChild(h("div", { class: "row" }, bCp)); cq.appendChild(st);
+    cq.appendChild(h("div", { class: "field" }, h("label", { for: "concl", text: "Rédige ta conclusion : rendement obtenu, jugement, deux causes possibles de perte, une amélioration." }), ta));
+    var traced = false, st = h("p", { class: "status", "aria-live": "polite" }), fbBox = h("div"), prev = h("div", { class: "doc", id: "carnetPrev", style: "white-space:pre-wrap" });
+    function refreshPrev() { prev.textContent = carnetText(); }
+    function trace(msg) { traced = true; st.textContent = msg; if ((ST.notes.concl || "").trim().length > 20) markDone(6); else st.textContent += " Rédige aussi ta conclusion (au moins une phrase) pour valider cette tâche."; }
+    ta.addEventListener("input", function () { ST.notes.concl = ta.value; refreshPrev(); if (traced && ta.value.trim().length > 20) markDone(6); });
+    var bCp = h("button", { type: "button", class: "primary", text: "Copier mon carnet" }), bPr = h("button", { type: "button", text: "Imprimer mon carnet" });
+    kq.appendChild(h("p", { class: "help", text: "Le carnet réunit ta problématique, tes prévisions, tes calculs, toutes tes pesées, ta dispersion et ta conclusion. Il reste sur cet appareil : rien n’est envoyé." }));
+    kq.appendChild(h("div", { class: "row" }, bCp, bPr)); kq.appendChild(st); kq.appendChild(fbBox);
+    kq.appendChild(h("details", null, h("summary", { text: "Aperçu du carnet" }), prev)); refreshPrev();
     bCp.addEventListener("click", function () {
-      var C = chem(), txt = "Synthèse d’un savon : mon carnet\n\nMontage à reflux : " + (ST.build ? NAMES.join(", ") : "non terminé") + "\nVolumes : soude " + ST.vOH + " mL, huile " + ST.vOil + " mL, éthanol " + ST.vEt + " mL ; reflux " + w.t + " min\n" +
-        "n(oléine) = " + sig(C.nOil, 3) + " mol ; n(soude) = " + sig(C.nOH, 3) + " mol ; réactif limitant : " + C.lim + " ; x_max = " + sig(C.xmax, 3) + " mol\nn_th = " + sig(C.nTh, 3) + " mol ; m = " + fmt(rr(w.m), 2) + " g (" + (w.dry ? "sec" : "humide") + ") ; n_exp = " + sig(rr(w.m) / CH.Msav, 3) + " mol\nR = " + fmt(R, 1) + " %\n" +
-        "Prévision : " + (PRED[ST.pred] || "—") + "\nPhrase sur le reflux : " + (ST.notes.phrase || "—") + "\nConclusion : " + (ta.value || "—") + "\n";
-      var done_ = function () { st.textContent = "Carnet copié : colle-le dans ton document."; if (ta.value.trim().length > 20) markDone(6); };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done_, function () { st.textContent = "Copie impossible ici : sélectionne et copie ta conclusion à la main."; });
-      else { var tmp = h("textarea", { style: "position:fixed;left:-999px" }); tmp.value = txt; document.body.appendChild(tmp); tmp.select(); try { document.execCommand("copy"); done_(); } catch (e) { st.textContent = "Copie impossible ici."; } tmp.remove(); }
+      var txt = carnetText();
+      function manuel() {
+        fbBox.textContent = ""; var tx = h("textarea", { class: "nin", id: "carnetFb", rows: 6, readonly: true }); tx.value = txt;
+        fbBox.appendChild(h("label", { class: "small", for: "carnetFb", text: "La copie automatique n’est pas disponible ici : sélectionne ce texte (Ctrl+A) puis copie-le (Ctrl+C)." })); fbBox.appendChild(tx); tx.focus(); tx.select(); trace("Carnet prêt à copier à la main.");
+      }
+      try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function () { fbBox.textContent = ""; trace("Carnet copié : colle-le dans ton document."); }, manuel); else manuel(); } catch (e) { manuel(); }
     });
+    bPr.addEventListener("click", function () { $("#print-zone").innerHTML = carnetHtml(); try { window.print(); trace("Carnet envoyé à l’impression."); } catch (e) { st.textContent = "Impression impossible ici : copie le carnet à la place."; } });
   }
 
   /* ================= Démarrage ================= */
+  /* Recommencer : rien n'est conservé hors de la page ; recharger (le mode « Modèle théorique » de l'adresse est gardé) remet tout à zéro. */
+  $("#b-reset").addEventListener("click", function () {
+    var box = $("#reset-box"), b = $("#b-reset"); b.hidden = true; box.textContent = "";
+    box.appendChild(h("span", { text: "Effacer toutes tes réponses et recommencer ? " }));
+    box.appendChild(h("button", { type: "button", class: "small primary", text: "Oui, tout effacer", onclick: function () { location.reload(); } }));
+    box.appendChild(h("button", { type: "button", class: "small", text: "Annuler", onclick: function () { box.textContent = ""; b.hidden = false; b.focus(); } }));
+  });
   paintProgress(); task1(); task2(); task3();
   tabsApi = S.tabs("#tabs", function (v) {
     ["1", "2", "3", "4", "5", "6"].forEach(function (n) { $("#t" + n).hidden = n !== v; });
