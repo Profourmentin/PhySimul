@@ -76,7 +76,7 @@
           <thead><tr><th scope="col">Étape</th><th scope="col">Compétence</th><th scope="col">Ce que fait l'élève</th><th scope="col">Trace attendue</th></tr></thead>
           <tbody>
             <tr><td>1. Se repérer dans la maille</td><td>APP</td><td>Choisit un cristal, tourne la maille, coche les positions où se trouve le centre d'un atome.</td><td>Cases cochées, vérifiées par la page.</td></tr>
-            <tr><td>2. Trouver les règles de partage</td><td>ANA, puis VAL et RÉA</td><td>Prévoit combien de mailles se partagent un atome (sommet, arête, face, centre) avec un degré de certitude ; la prévision est enregistrée, puis confrontée aux mailles côte à côte et à la vue « Dans la maille » ; associe à chaque position la fraction d'atome qui appartient à la maille.</td><td>Prévision et observation côte à côte ; fractions 1/8, 1/4, 1/2, 1.</td></tr>
+            <tr><td>2. Trouver les règles de partage</td><td>ANA, puis VAL et RÉA</td><td>Prévoit combien de mailles se partagent un atome (sommet, arête, face, centre) avec un degré de certitude ; la prévision est enregistrée, puis confrontée aux mailles côte à côte (avec un site désigné dont les mailles voisines sont colorées et numérotées) et à la vue « Dans la maille » (découpe progressive) ; associe à chaque position la fraction d'atome qui appartient à la maille, avec au besoin l'aide « Morceaux rassemblés » qui regroupe les morceaux en atomes entiers.</td><td>Prévision et observation côte à côte ; fractions 1/8, 1/4, 1/2, 1.</td></tr>
             <tr><td>3. Dénombrer les atomes d'une maille</td><td>RÉA, VAL</td><td>Compte les atomes à chaque position et calcule Z pour Po, Ag, Cr, puis les ions Cl⁻ et Na⁺ de NaCl ; compare aux valeurs du Doc. 5 et conclut sur la neutralité du sel.</td><td>Tableau de dénombrement ; Z de chaque cristal.</td></tr>
             <tr><td>4. Pour aller plus loin</td><td>ANA, RÉA, VAL</td><td>Choisit la direction où les sphères se touchent, établit a en fonction de r, calcule la compacité, puis compare la masse volumique calculée à la valeur tabulée.</td><td>Relation a/r ; compacité ; écart relatif sur ρ.</td></tr>
             <tr><td>5. Conclure</td><td>COM</td><td>Rédige la règle de calcul du nombre d'atomes par maille et ce que représentent les résultats pour NaCl ; copie ou imprime son carnet.</td><td>Carnet (prévision, parts, multiplicités, deux phrases rédigées).</td></tr>
@@ -151,8 +151,15 @@
         <li>En binôme, un élève manipule et l'autre note, avec échange des rôles à mi-parcours.</li>
         <li>Demander la prévision de l'étape 2 sur papier avant d'ouvrir la page, puis la comparer à celle enregistrée.</li>
         <li>Différenciation : l'étape 4 est facultative ; les élèves en difficulté s'arrêtent à l'étape 3 pour le polonium, l'argent et le sel, le chrome restant en option.</li>
-        <li>Lien partageable : <code>#cristal=nacl&amp;vue=clip</code> ouvre la page sur un cristal et une vue précis (cristal : <code>po</code>, <code>ag</code>, <code>cr</code>, <code>nacl</code> ; vue : <code>full</code>, <code>clip</code>, <code>nuclei</code>, <code>cav</code>).</li>
+        <li>Lien partageable : <code>#cristal=nacl&amp;vue=clip</code> ouvre la page sur un cristal et une vue précis (cristal : <code>po</code>, <code>ag</code>, <code>cr</code>, <code>nacl</code> ; vue : <code>full</code>, <code>clip</code>, <code>asm</code>, <code>nuclei</code>, <code>cav</code>).</li>
       </ul>
+      <p>Trois animations aident à donner du sens à la fraction d'atome ; toutes sont facultatives et pilotables au curseur :</p>
+      <ul class="plain">
+        <li><b>Découpe</b> (vue « Dans la maille ») : le curseur « Avancement de la découpe » resserre les plans de coupe (pointillés) autour de la maille ; ce qui dépasse disparaît et les coupes apparaissent en clair. Le bouton « Voir ce qui est dans la maille » la lance automatiquement.</li>
+        <li><b>Rassemblement</b> (vue « Morceaux rassemblés », bouton de l'étape 2 après la confrontation) : les morceaux restés dans la maille se déplacent pour reformer des atomes entiers (pour l'argent : 8 morceaux → 1 atome, 6 morceaux → 3 atomes). Les étiquettes donnent le nombre de morceaux et d'atomes entiers, pas les fractions, que l'élève doit encore écrire. Par addition, elles donnent en revanche le nombre Z : à utiliser plutôt pour vérifier que pour trouver.</li>
+        <li><b>Site désigné</b> (étape 2, après l'enregistrement de la prévision) : un sommet, un milieu d'arête, un centre de face ou le centre d'une maille est marqué, et les mailles qui le touchent sont colorées et numérotées. Le nombre n'est écrit dans l'observation qu'après « Confronter ma prévision ». La position est montrée même si le cristal choisi n'a pas d'atome à cet endroit (le polonium n'en a aucun au milieu des arêtes, par exemple) ; la page l'indique.</li>
+      </ul>
+      <p>Avec la préférence système « réduire les animations », les boutons vont directement à l'état final ; les curseurs permettent de suivre le mouvement à son rythme.</p>
     </section>
 
     <section id="limites" aria-labelledby="h-limites">
@@ -161,6 +168,7 @@
       <ul class="plain">
         <li>Les atomes et les ions sont des sphères dures tangentes (modèle du programme) : un atome réel n'a pas de bord net.</li>
         <li>La maille est un cube dont les sommets sont des centres d'atomes ; ce choix n'est pas unique.</li>
+        <li>Dans la vue « Dans la maille », les chutes (parties qui dépassent) ne sont pas dessinées : elles disparaissent au fur et à mesure de la découpe. Dans « Morceaux rassemblés », seuls les morceaux restés dans la maille se déplacent, en ligne droite.</li>
         <li>Pour NaCl, les rayons Cl⁻ ≈ 181 pm et Na⁺ ≈ 101 pm sont choisis pour que a = 2(r(Na⁺) + r(Cl⁻)) = 564 pm soit vérifié. <span class="verify">À vérifier contre les données de la fiche</span></li>
         <li>Les arêtes (Po 336 pm, Ag 409 pm, Cr 288 pm, NaCl 564 pm) et les masses volumiques sont des valeurs de tables usuelles, arrondies. <span class="verify">À vérifier contre les données de la fiche</span></li>
       </ul>
