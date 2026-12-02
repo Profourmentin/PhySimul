@@ -27,6 +27,8 @@ main.cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap
 .cv canvas { touch-action: pan-y; cursor: grab; }
 .cv canvas:active { cursor: grabbing; }
 
+.animbox { display: grid; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
+.animbox[hidden], .animbox .slider[hidden] { display: none; }
 .lab { display: block; margin: 0 0 4px; font: 600 13px var(--font-data); color: var(--muted); }
 .tabs.multi { flex-wrap: wrap; overflow: visible; }
 .tabs.multi .tab { flex: 0 1 auto; }
@@ -90,6 +92,7 @@ textarea { width: 100%; min-height: 84px; resize: vertical; }
             <div class="tabs multi" id="g-mode" role="group" aria-labelledby="l-mode">
               <button class="tab" data-mode="full">Atomes entiers</button>
               <button class="tab" data-mode="clip">Dans la maille</button>
+              <button class="tab" data-mode="asm">Morceaux rassemblés</button>
               <button class="tab" data-mode="nuclei">Positions seulement</button>
               <button class="tab" data-mode="cav">Perspective cavalière</button>
             </div></div>
@@ -98,6 +101,13 @@ textarea { width: 100%; min-height: 84px; resize: vertical; }
           <canvas id="cv" width="560" height="560" role="img" aria-label="Maille cristalline en 3D."></canvas>
         </div>
         <div class="legend" id="legend" aria-label="Légende des couleurs"></div>
+        <div class="animbox" id="animbox" hidden>
+          <div id="anim-sl"></div>
+          <div class="row">
+            <button type="button" class="small primary" id="anim-play">Lancer la découpe</button>
+            <button type="button" class="small" id="anim-reset">Revenir au début</button>
+          </div>
+        </div>
       </section>
 
       <section class="obs" id="obs" aria-live="polite" data-tone="info">
@@ -180,10 +190,25 @@ textarea { width: 100%; min-height: 84px; resize: vertical; }
 
         <div id="confront" hidden>
           <h3><span class="comp" data-comp="val"><abbr title="Valider">VAL</abbr> · Confronter</span> Ma prévision et la maille</h3>
-          <p>Regarde maintenant la maille de deux façons, puis compare avec ta prévision.</p>
+          <p>Regarde maintenant la maille de plusieurs façons, puis compare avec ta prévision.</p>
           <div class="row" style="margin-top:8px">
             <button type="button" id="go-stack">Voir les mailles côte à côte</button>
             <button type="button" id="go-clip">Voir ce qui est dans la maille</button>
+          </div>
+          <fieldset class="plain" style="margin-top:10px">
+            <legend class="lab" id="l-site">Désigner un site pour compter les mailles qui se le partagent</legend>
+            <div class="tabs multi" id="g-site" role="group" aria-labelledby="l-site">
+              <button class="tab" data-mode="sommet">Un sommet</button>
+              <button class="tab" data-mode="arete">Un milieu d’arête</button>
+              <button class="tab" data-mode="face">Un centre de face</button>
+              <button class="tab" data-mode="centre">Le centre de la maille</button>
+            </div>
+            <div class="row" style="margin-top:6px">
+              <button type="button" class="small" id="site-off">Effacer le site</button>
+              <span class="help">Les mailles qui touchent ce site sont colorées et numérotées : compte-les.</span>
+            </div>
+          </fieldset>
+          <div class="row" style="margin-top:10px">
             <button type="button" class="primary" id="conf-btn">Confronter ma prévision</button>
           </div>
           <div class="tablewrap" id="conf-wrap" hidden style="margin-top:10px"><table class="mesures" id="conf-table"></table></div>
@@ -191,6 +216,8 @@ textarea { width: 100%; min-height: 84px; resize: vertical; }
           <div id="parts-box" hidden>
             <h3 style="margin-top:14px"><span class="comp" data-comp="rea"><abbr title="Réaliser">RÉA</abbr> · Appliquer</span> Quelle part de l’atome appartient à la maille ?</h3>
             <p>Si un atome est partagé entre plusieurs mailles identiques, quelle fraction de cet atome revient à <em>ta</em> maille ?</p>
+            <div class="row"><button type="button" id="go-asm">Rassembler les morceaux de la maille</button>
+              <span class="help">Pour t’aider : les morceaux d’atomes restés dans la maille se regroupent en atomes entiers.</span></div>
             <div class="tablewrap" style="margin-top:8px"><table class="mesures" id="parts-table"></table></div>
             <div class="row" style="margin-top:10px"><button type="button" class="primary" id="parts-check">Vérifier mes fractions</button></div>
             <div class="fb" id="fb2c" role="status" aria-live="polite" style="margin-top:10px"></div>
@@ -344,8 +371,8 @@ function truth(cr){
   for(const s of buildSites(cr,1)){count[s.sp][s.type]++;Z[s.sp]+=PART[s.type];occ[s.type]=true;}
   return {count,Z,occ};
 }
-function camera(st,n){
-  const R=Math.sqrt(3)*n/2+0.6, dist=R/Math.sin(FOV/2)*1.04;
+function camera(st,n,R0){
+  const R=R0||(Math.sqrt(3)*n/2+0.6), dist=R/Math.sin(FOV/2)*1.04;
   const cp=Math.cos(st.pitch),sp=Math.sin(st.pitch),cy=Math.cos(st.yaw),sy=Math.sin(st.yaw);
   const eye=[dist*cp*sy,dist*sp,dist*cp*cy];
   const fwd=[-eye[0]/dist,-eye[1]/dist,-eye[2]/dist];
@@ -361,21 +388,46 @@ function project(cam,p,W,H){
   const yc=rx*cam.up[0]+ry*cam.up[1]+rz*cam.up[2];
   return [((xc/zc)/cam.f+1)/2*W, (1-(yc/zc)/cam.f)/2*H];
 }
+const ASM_TYPES=['sommet','face','arete'];
+const ease=t=>t*t*(3-2*t);
+function asmLayout(cr){
+  const t=truth(cr), cnt={sommet:0,face:0,arete:0};
+  for(const sp of cr.species)for(const p of ASM_TYPES)cnt[p]+=t.count[sp.id][p];
+  const rows=[]; for(const p of ASM_TYPES)if(cnt[p]>0)rows.push({type:p,pieces:cnt[p],spheres:Math.round(cnt[p]*PART[p])});
+  const m=rows.length, dy=1.5, x0=1.9, dxs=1.1;
+  rows.forEach((r,k)=>{r.y=((m-1)/2-k)*dy; r.xc=x0+(r.spheres-1)*dxs/2;});
+  const maxS=Math.max(1,...rows.map(r=>r.spheres));
+  const xmin=-0.55, xmax=x0+(maxS-1)*dxs+0.55, hy=Math.max(0.6,(m-1)/2*dy+0.6);
+  const hw=(xmax-xmin)/2;
+  return {rows,xc:(xmin+xmax)/2,R:Math.hypot(hw,hy,0.6)+0.15,
+    target:(type,j)=>{const r=rows.find(q=>q.type===type);return [x0+j*dxs,r.y,0];}};
+}
 function makeScene(st){
-  const cr=CR[st.cr], mode=st.mode;
+  const cr=CR[st.cr], mode=st.mode, asm=(mode==='asm');
   const n=(mode==='full'||mode==='nuclei')?st.n:1;
   const sites=buildSites(cr,n);
   const rad={},col={}; for(const sp of cr.species){rad[sp.id]=sp.r;col[sp.id]=sp.color;}
   const N=sites.length;
-  const sc={n,N,clip:mode==='clip',h:0.5,cam:camera(st,n),
+  const lay=asm?asmLayout(cr):null, off=asm?[lay.xc,0,0]:[0,0,0], te=asm?ease(st.asm):0;
+  let rmax=0; for(const sp of cr.species)rmax=Math.max(rmax,sp.r*st.scale);
+  const sc={n,N,clip:mode==='clip'||asm,h:(mode==='clip')?0.5+(1-st.cut)*(rmax+0.02):0.5,cam:camera(st,n,asm?lay.R:0),off,lay,
     cx:new Float64Array(N),cy:new Float64Array(N),cz:new Float64Array(N),r:new Float64Array(N),
+    dx:asm?new Float64Array(N):null,dy:asm?new Float64Array(N):null,dz:asm?new Float64Array(N):null,
     cr:new Uint8Array(N),cg:new Uint8Array(N),cb:new Uint8Array(N),al:new Uint8Array(N)};
   sites.forEach((s,i)=>{
-    sc.cx[i]=s.x-n/2; sc.cy[i]=s.y-n/2; sc.cz[i]=s.z-n/2;
+    sc.cx[i]=s.x-n/2-off[0]; sc.cy[i]=s.y-n/2-off[1]; sc.cz[i]=s.z-n/2-off[2];
     sc.r[i]=(mode==='nuclei')?0.06:rad[s.sp]*st.scale;
     let c=(st.color==='position')?(s.type==='out'?[150,150,150]:POS_COLOR[s.type]):col[s.sp];
     sc.cr[i]=c[0];sc.cg[i]=c[1];sc.cb[i]=c[2];
     sc.al[i]=(s.type==='out')?120:255;
+    if(asm){
+      const co=[s.x,s.y,s.z], onFace=co.map(v=>Math.abs(v)<1e-6||Math.abs(v-1)<1e-6);
+      let tg=null;
+      if(s.type==='sommet')tg=lay.target('sommet',0);
+      else if(s.type==='face')tg=lay.target('face',onFace.indexOf(true));
+      else if(s.type==='arete')tg=lay.target('arete',onFace.indexOf(false));
+      if(tg){sc.dx[i]=te*(tg[0]-(s.x-.5));sc.dy[i]=te*(tg[1]-(s.y-.5));sc.dz[i]=te*(tg[2]-(s.z-.5));}
+    }
   });
   return sc;
 }
@@ -394,12 +446,14 @@ function slab(ox,oy,oz,dx,dy,dz,h){
 function render(sc,W,H,buf){
   buf.fill(0);
   const depth=new Float32Array(W*H); depth.fill(Infinity);
-  const {eye,fwd,right,up,f}=sc.cam;
+  const {eye,fwd,right,up,f}=sc.cam, off=sc.off||[0,0,0], hasD=!!sc.dx;
   let L0=-fwd[0]*0.7+up[0]*0.55-right[0]*0.4, L1=-fwd[1]*0.7+up[1]*0.55-right[1]*0.4, L2=-fwd[2]*0.7+up[2]*0.55-right[2]*0.4;
   const ll=Math.hypot(L0,L1,L2); L0/=ll;L1/=ll;L2/=ll;
   for(let i=0;i<sc.N;i++){
     const r=sc.r[i], rr=r*r;
-    const rx=sc.cx[i]-eye[0],ry=sc.cy[i]-eye[1],rz=sc.cz[i]-eye[2];
+    const Dx=hasD?sc.dx[i]:0,Dy=hasD?sc.dy[i]:0,Dz=hasD?sc.dz[i]:0;
+    const px=sc.cx[i]+Dx,py=sc.cy[i]+Dy,pz=sc.cz[i]+Dz;
+    const rx=px-eye[0],ry=py-eye[1],rz=pz-eye[2];
     const zc=rx*fwd[0]+ry*fwd[1]+rz*fwd[2];
     if(zc<=r*1.01)continue;
     const d2=rx*rx+ry*ry+rz*rz;
@@ -421,7 +475,7 @@ function render(sc,W,H,buf){
         const sq=Math.sqrt(disc), t1=-b-sq, t2=-b+sq;
         let t,cap=false,ax=0;
         if(sc.clip){
-          if(!slab(eye[0],eye[1],eye[2],dx,dy,dz,sc.h))continue;
+          if(!slab(eye[0]+off[0]-Dx,eye[1]+off[1]-Dy,eye[2]+off[2]-Dz,dx,dy,dz,sc.h))continue;
           const te=_slab[0],tx=_slab[1];
           if(t2<te||t1>tx)continue;
           if(t1>=te){t=t1;}else{t=te;cap=true;ax=_slab[2];}
@@ -429,7 +483,7 @@ function render(sc,W,H,buf){
         const idx=y*W+x; if(t>=depth[idx])continue; depth[idx]=t;
         let nx,ny,nz;
         if(cap){ nx=ny=nz=0; const dd=ax===0?dx:(ax===1?dy:dz); const sgn=dd>0?-1:1; if(ax===0)nx=sgn;else if(ax===1)ny=sgn;else nz=sgn; }
-        else{ nx=(eye[0]+t*dx-sc.cx[i])/r; ny=(eye[1]+t*dy-sc.cy[i])/r; nz=(eye[2]+t*dz-sc.cz[i])/r; }
+        else{ nx=(eye[0]+t*dx-px)/r; ny=(eye[1]+t*dy-py)/r; nz=(eye[2]+t*dz-pz)/r; }
         const diff=Math.max(0,nx*L0+ny*L1+nz*L2);
         let spec=0;
         if(!cap){ let hx=L0-dx,hy=L1-dy,hz=L2-dz; const hl=Math.hypot(hx,hy,hz)||1; spec=Math.pow(Math.max(0,(nx*hx+ny*hy+nz*hz)/hl),40)*0.35; }
@@ -448,44 +502,94 @@ function render(sc,W,H,buf){
 const $ = id => document.getElementById(id);
 const etat = S.shareState({ cristal: 'po', vue: 'full' });
 const init = etat.read();
-const MODES = ['full', 'clip', 'nuclei', 'cav'];
+const MODES = ['full', 'clip', 'asm', 'nuclei', 'cav'];
+const SITE_XYZ = { sommet: [1, 1, 1], arete: [1, 1, .5], face: [1, .5, .5], centre: [.5, .5, .5] };
+const SITE_NAME = { sommet: 'un sommet', arete: 'un milieu d’arête', face: 'un centre de face', centre: 'le centre d’une maille' };
+const reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 const st = {
   cr: CR[init.cristal] ? init.cristal : 'po',
   mode: MODES.indexOf(init.vue) >= 0 ? init.vue : 'full',
-  n: 1, scale: 1, color: 'species', yaw: 0.75, pitch: 0.45, guide: false, dir: ''
+  n: 1, scale: 1, color: 'species', yaw: 0.75, pitch: 0.45, guide: false, dir: '',
+  cut: 1, asm: 0, site: ''
 };
 const prog = { pred: null, cert: 0, confronted: false, parts: null, counted: {}, obs: {} };
 const cv = $('cv'), wrap = cv.parentNode;
 const off = document.createElement('canvas'), offCtx = off.getContext('2d'), bufs = {};
 let ready = false;
 
-const MODE_LABEL = { full: 'atomes entiers', clip: 'parties d’atomes dans la maille', nuclei: 'positions seulement', cav: 'perspective cavalière' };
+const MODE_LABEL = { full: 'atomes entiers', clip: 'parties d’atomes dans la maille', asm: 'morceaux d’atomes rassemblés', nuclei: 'positions seulement', cav: 'perspective cavalière' };
 const MODE_CAP = {
   full: 'Les atomes sont des sphères dures tangentes. Fais glisser pour tourner la maille, ou utilise les curseurs de rotation (dans « Réglages de la vue »).',
   clip: 'Seule la partie de chaque atome située à l’intérieur de la maille est représentée ; les surfaces claires sont les coupes.',
+  asm: 'Les morceaux d’atomes qui restent dans la maille se déplacent pour reformer des atomes entiers. Utilise le curseur pour suivre le déplacement.',
   nuclei: 'Seuls les centres des atomes sont représentés : pratique pour repérer les positions et les compter.',
   cav: 'Perspective cavalière : face avant en vraie grandeur, fuyantes à 45° réduites de moitié, arêtes cachées en pointillés. C’est le modèle à reproduire sur ton cahier.'
 };
 const LEG_POS = { sommet: 'Aux sommets', arete: 'Aux milieux des arêtes', face: 'Aux centres des faces', centre: 'Au centre de la maille' };
 
 /* ----- Dessin ----- */
+function contrastOn(color) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(color).trim());
+  if (!m) return '#fff';
+  const v = parseInt(m[1], 16), l = (0.299 * (v >> 16) + 0.587 * ((v >> 8) & 255) + 0.114 * (v & 255)) / 255;
+  return l > 0.6 ? '#111' : '#fff';
+}
+function cellsOf(site, n) {
+  const ax = a => { const out = []; for (let i = 0; i < n; i++) if (i <= site[a] + 1e-9 && site[a] <= i + 1 + 1e-9) out.push(i); return out; };
+  const out = []; for (const i of ax(0)) for (const j of ax(1)) for (const k of ax(2)) out.push([i, j, k]);
+  return out;
+}
 function drawOverlay(ctx, Sz, sc) {
-  const cam = sc.cam, n = sc.n, o = -n / 2;
-  const P = (x, y, z) => project(cam, [o + x, o + y, o + z], Sz, Sz);
-  const cell = (i, j, k) => {
-    const c = []; for (const a of [0, 1]) for (const b of [0, 1]) for (const d of [0, 1]) c.push(P(i + a, j + b, k + d));
+  const cam = sc.cam, n = sc.n, o = -n / 2, off = sc.off || [0, 0, 0];
+  const P = (x, y, z) => project(cam, [o + x - off[0], o + y - off[1], o + z - off[2]], Sz, Sz);
+  const box = (x0, y0, z0, x1, y1, z1) => {
+    const c = []; for (const a of [x0, x1]) for (const b of [y0, y1]) for (const d of [z0, z1]) c.push(P(a, b, d));
     const pairs = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
     ctx.beginPath(); for (const [a, b] of pairs) { ctx.moveTo(c[a][0], c[a][1]); ctx.lineTo(c[b][0], c[b][1]); } ctx.stroke();
   };
+  const cell = (i, j, k) => box(i, j, k, i + 1, j + 1, k + 1);
+  const guide = S.cssVar('--guide');
   ctx.lineCap = 'round'; ctx.strokeStyle = S.cssVar('--ink');
   if (n > 1) { ctx.globalAlpha = .3; ctx.lineWidth = 1; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) for (let k = 0; k < n; k++) cell(i, j, k); ctx.globalAlpha = 1; }
   ctx.lineWidth = 2.2; cell(0, 0, 0);
+  /* A1 : plans de coupe qui se resserrent autour de la maille */
+  if (st.mode === 'clip' && sc.h > 0.505) {
+    ctx.strokeStyle = guide; ctx.lineWidth = 2; ctx.setLineDash([8, 6]);
+    box(.5 - sc.h, .5 - sc.h, .5 - sc.h, .5 + sc.h, .5 + sc.h, .5 + sc.h); ctx.setLineDash([]);
+  }
+  /* A3 : site désigné et mailles qui le partagent */
+  if (st.site && n >= 2 && (st.mode === 'full' || st.mode === 'nuclei')) {
+    const xyz = SITE_XYZ[st.site], cells = cellsOf(xyz, n);
+    ctx.strokeStyle = guide; ctx.lineWidth = 3.4;
+    for (const [i, j, k] of cells) cell(i, j, k);
+    const rr = Sz * 0.027, ink = contrastOn(guide);
+    ctx.font = '700 ' + Math.round(Sz * 0.034) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    cells.forEach(([i, j, k], idx) => {
+      const c = P(i + .5, j + .5, k + .5);
+      ctx.beginPath(); ctx.arc(c[0], c[1], rr, 0, Math.PI * 2); ctx.fillStyle = guide; ctx.fill();
+      ctx.fillStyle = ink; ctx.fillText(String(idx + 1), c[0], c[1] + 1);
+    });
+    const q = P(...xyz);
+    ctx.lineWidth = 3; ctx.strokeStyle = S.cssVar('--ink'); ctx.beginPath(); ctx.arc(q[0], q[1], Sz * 0.02, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 2; ctx.strokeStyle = guide; ctx.beginPath(); ctx.arc(q[0], q[1], Sz * 0.02, 0, Math.PI * 2); ctx.stroke();
+    ctx.textBaseline = 'alphabetic';
+  }
   if (st.guide && st.dir) {
     const E = { arete: [[0, 0, 0], [1, 0, 0]], diagface: [[0, 0, 0], [1, 1, 0]], diagcube: [[0, 0, 0], [1, 1, 1]] }[st.dir];
     if (E) {
       const a = P(...E[0]), b = P(...E[1]);
-      ctx.strokeStyle = S.cssVar('--guide'); ctx.lineWidth = 4; ctx.setLineDash([10, 6]);
+      ctx.strokeStyle = guide; ctx.lineWidth = 4; ctx.setLineDash([10, 6]);
       ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.setLineDash([]);
+    }
+  }
+  /* A2 : étiquettes des atomes reformés (affichées quand tout est rassemblé) */
+  if (st.mode === 'asm' && st.asm >= 0.999 && sc.lay) {
+    const fs = Math.round(Sz * 0.034); ctx.font = '600 ' + fs + 'px sans-serif'; ctx.textAlign = 'center';
+    for (const r of sc.lay.rows) {
+      const txt = asmText(r), c = project(cam, [r.xc - sc.lay.xc, r.y + 0.62, 0], Sz, Sz);
+      const w = ctx.measureText(txt).width + 14, x = Math.max(w / 2 + 4, Math.min(Sz - w / 2 - 4, c[0]));
+      ctx.fillStyle = S.cssVar('--surface'); ctx.globalAlpha = .92; ctx.fillRect(x - w / 2, c[1] - fs, w, fs * 1.5); ctx.globalAlpha = 1;
+      ctx.fillStyle = S.cssVar('--ink'); ctx.fillText(txt, x, c[1] + fs * 0.1);
     }
   }
 }
@@ -562,8 +666,33 @@ function updateInfo() {
   $('textdesc').innerHTML = '<p class="help">' + cr.name + ' : maille cubique. Nombre de centres d’atomes à chaque position de la maille (cette description donne le dénombrement par position : l’étape 3 reste à faire, avec le calcul de Z).</p><ul>' + lines.join('') + '</ul>';
   const mode = MODE_LABEL[st.mode];
   const multi = (st.n > 1 && (st.mode === 'full' || st.mode === 'nuclei')) ? ', ' + st.n + ' × ' + st.n + ' × ' + st.n + ' mailles' : '';
-  cv.setAttribute('aria-label', cr.name + ', maille ' + cr.lattice + ', vue : ' + mode + multi + '. Une description écrite est disponible sous le dessin.');
-  S.observe('#obs', 'info', '<b>' + cr.name + '</b>, ' + cr.lattice + '. ' + MODE_CAP[st.mode]);
+  const siteTxt = (st.site && st.n >= 2 && (st.mode === 'full' || st.mode === 'nuclei')) ? ', avec ' + SITE_NAME[st.site] + ' désigné et les mailles qui le touchent numérotées' : '';
+  cv.setAttribute('aria-label', cr.name + ', maille ' + cr.lattice + ', vue : ' + mode + multi + siteTxt + '. Une description écrite est disponible sous le dessin.');
+  const siteOn = st.site && st.n >= 2 && (st.mode === 'full' || st.mode === 'nuclei');
+  let msg = '<b>' + cr.name + '</b>, ' + cr.lattice + '. ' + MODE_CAP[st.mode];
+  if (st.mode === 'clip' && st.cut < 0.99) msg += ' Découpe à ' + Math.round(st.cut * 100) + ' % : les plans de coupe (pointillés) se rapprochent de la maille et retirent ce qui dépasse.';
+  if (st.mode === 'asm') msg += asmObs(cr, t);
+  if (siteOn) msg = siteObs(cr, t);
+  S.observe('#obs', 'info', msg);
+}
+function asmText(r) {
+  const cr = CR[st.cr], t = truth(cr), sp = cr.species.find(q => t.count[q.id][r.type] > 0);
+  const noun = cr.species.length > 1 ? (r.spheres > 1 ? 'ions ' : 'ion ') + sp.label : (r.spheres > 1 ? 'atomes' : 'atome');
+  return r.pieces + ' morceaux → ' + r.spheres + ' ' + noun;
+}
+function asmObs(cr, t) {
+  if (st.asm < 0.01) return ' Les morceaux sont encore à leur place dans la maille.';
+  if (st.asm < 0.99) return ' Rassemblement à ' + Math.round(st.asm * 100) + ' %.';
+  const parts = asmLayout(cr).rows.map(asmText);
+  if (t.occ.centre) { const sc0 = cr.species.find(q => t.count[q.id].centre > 0); parts.push('au centre : 1 ' + (cr.species.length > 1 ? 'ion ' + sc0.label : 'atome') + ' entier, que la maille ne coupe pas'); }
+  return ' Résultat : ' + parts.join(' ; ') + '.';
+}
+function siteObs(cr, t) {
+  const k = cellsOf(SITE_XYZ[st.site], st.n).length;
+  let m = '<b>Site désigné : ' + SITE_NAME[st.site] + '.</b> Les mailles qui le touchent sont colorées et numérotées : compte-les' + (prog.pred ? ', puis compare avec ta prévision' : '') + '.';
+  if (prog.confronted) m += ' Il y en a ' + k + '.';
+  if (!t.occ[st.site]) m += ' Dans ce cristal, aucun atome n’est centré sur cette position ; elle est pourtant partagée de la même façon.';
+  return m;
 }
 
 /* ----- Contrôles ----- */
@@ -577,13 +706,61 @@ const yawS = S.slider('#sliders', { label: 'Rotation autour de la verticale', un
   onInput: v => { st.yaw = v * Math.PI / 180; request(true); } });
 const pitchS = S.slider('#sliders', { label: 'Inclinaison', unit: '°', min: -86, max: 86, step: 1, value: 26, digits: 0, bounds: true,
   onInput: v => { st.pitch = Math.max(-1.5, Math.min(1.5, v * Math.PI / 180)); request(true); } });
+const cutS = S.slider('#anim-sl', { label: 'Avancement de la découpe', unit: '%', min: 0, max: 100, step: 1, value: 100, digits: 0, bounds: true,
+  onInput: v => { stopAnim(); st.cut = v / 100; request(true); } });
+const asmS = S.slider('#anim-sl', { label: 'Rassemblement des morceaux', unit: '%', min: 0, max: 100, step: 1, value: 0, digits: 0, bounds: true,
+  onInput: v => { stopAnim(); st.asm = v / 100; request(true); } });
+cutS.input.addEventListener('change', () => updateInfo());
+asmS.input.addEventListener('change', () => updateInfo());
+let animId = 0;
+function stopAnim() { if (animId) { cancelAnimationFrame(animId); animId = 0; } }
+function animateTo(key, to, ms) {
+  stopAnim();
+  const sl = key === 'cut' ? cutS : asmS, from = st[key];
+  if (reduced || from === to) { st[key] = to; sl.set(Math.round(to * 100), true); request(false); updateInfo(); return; }
+  const t0 = performance.now();
+  const step = now => {
+    const f = Math.min(1, (now - t0) / ms);
+    st[key] = from + (to - from) * f; sl.set(Math.round(st[key] * 100), true); request(true);
+    if (f < 1) animId = requestAnimationFrame(step);
+    else { animId = 0; st[key] = to; request(false); updateInfo(); }
+  };
+  animId = requestAnimationFrame(step);
+}
+$('anim-play').onclick = () => {
+  const key = st.mode === 'asm' ? 'asm' : 'cut';
+  if (st[key] >= 0.99) { st[key] = 0; (key === 'cut' ? cutS : asmS).set(0, true); }
+  animateTo(key, 1, key === 'cut' ? 2600 : 3200);
+};
+$('anim-reset').onclick = () => {
+  stopAnim(); const key = st.mode === 'asm' ? 'asm' : 'cut';
+  st[key] = 0; (key === 'cut' ? cutS : asmS).set(0, true); request(false); updateInfo();
+};
+const tabSite = S.tabs('#g-site', v => { if (ready) setSite(v); }, '');
+let siteSeen = false;
+function setSite(v) {
+  stopAnim(); st.site = v;
+  if (v) {
+    if (st.mode !== 'full' && st.mode !== 'nuclei') st.mode = 'full';
+    if (st.n < 2) st.n = 2;
+    if (st.scale > 0.5) st.scale = 0.45;
+    st.color = 'position';
+    if (!siteSeen) { st.yaw = 0.6; st.pitch = 0.35; siteSeen = true; }
+  }
+  syncControls(); request(false); writeState();
+}
+$('site-off').onclick = () => setSite('');
 function syncView() {
   yawS.set(Math.round(((st.yaw * 180 / Math.PI) % 360 + 360) % 360), true);
   pitchS.set(Math.round(st.pitch * 180 / Math.PI), true);
 }
 function syncControls() {
   tabCr.select(st.cr, true); tabMode.select(st.mode, true); tabColor.select(st.color, true); tabN.select(String(st.n), true);
-  S.$$('#g-n .tab').forEach(b => { b.disabled = (st.mode === 'clip' || st.mode === 'cav') && b.getAttribute('data-mode') !== '1'; });
+  S.$$('#g-n .tab').forEach(b => { b.disabled = (st.mode === 'clip' || st.mode === 'cav' || st.mode === 'asm') && b.getAttribute('data-mode') !== '1'; });
+  const anim = st.mode === 'clip' || st.mode === 'asm';
+  $('animbox').hidden = !anim; cutS.el.hidden = st.mode !== 'clip'; asmS.el.hidden = st.mode !== 'asm';
+  $('anim-play').textContent = st.mode === 'asm' ? 'Lancer le rassemblement' : 'Lancer la découpe';
+  cutS.set(Math.round(st.cut * 100), true); asmS.set(Math.round(st.asm * 100), true); tabSite.select(st.site, true);
   size.set(Math.round(st.scale * 100), true);
   const cav = st.mode === 'cav';
   size.input.disabled = (st.mode === 'nuclei' || cav);
@@ -593,7 +770,13 @@ function syncControls() {
   updateInfo();
 }
 function writeState() { etat.write({ cristal: st.cr, vue: st.mode }); }
-function setMode(m) { st.mode = m; if (m === 'clip' || m === 'cav') st.n = 1; syncControls(); request(false); writeState(); }
+function setMode(m) {
+  stopAnim(); st.mode = m; st.site = '';
+  if (m === 'clip' || m === 'cav' || m === 'asm') st.n = 1;
+  if (m === 'clip') st.cut = 1;
+  if (m === 'asm') { st.asm = 0; st.yaw = 0.3; st.pitch = 0.22; }
+  syncControls(); request(false); writeState();
+}
 $('v-iso').onclick = () => { st.yaw = 0.75; st.pitch = 0.45; syncView(); request(false); };
 $('v-front').onclick = () => { st.yaw = 0; st.pitch = 0; syncView(); request(false); };
 $('v-top').onclick = () => { st.yaw = 0; st.pitch = 1.5; syncView(); request(false); };
@@ -652,11 +835,12 @@ $('pred-save').onclick = () => {
   $('confront').hidden = false;
   fb('fb2a', 'ok', 'Prévision enregistrée. Elle ne peut plus être modifiée : elle va servir à la confrontation ci-dessous.');
 };
-$('go-stack').onclick = () => { st.mode = 'full'; st.n = 2; st.scale = 0.45; st.color = 'position'; syncControls(); request(false); writeState(); };
-$('go-clip').onclick = () => { st.mode = 'clip'; st.n = 1; st.scale = 1; st.color = 'position'; syncControls(); request(false); writeState(); };
+$('go-stack').onclick = () => { stopAnim(); st.mode = 'full'; st.n = 2; st.scale = 0.45; st.color = 'position'; syncControls(); request(false); writeState(); };
+$('go-clip').onclick = () => { stopAnim(); st.mode = 'clip'; st.n = 1; st.scale = 1; st.color = 'position'; st.site = ''; st.cut = 0; syncControls(); request(false); writeState(); animateTo('cut', 1, 2600); };
+$('go-asm').onclick = () => { stopAnim(); st.mode = 'asm'; st.n = 1; st.scale = 1; st.color = 'position'; st.site = ''; st.asm = 0; st.yaw = 0.3; st.pitch = 0.22; syncControls(); request(false); writeState(); animateTo('asm', 1, 3200); };
 $('conf-btn').onclick = () => {
   if (!prog.pred) return;
-  prog.confronted = true;
+  prog.confronted = true; updateInfo();
   $('conf-wrap').hidden = false;
   $('conf-table').innerHTML = '<caption class="sr-only">Prévision et observation</caption><thead><tr><th scope="col">Position</th><th scope="col">Ma prévision</th><th scope="col">Dans la maille</th><th scope="col">Comparaison</th></tr></thead><tbody>' +
     POS_TYPES.map(p => { const ok = prog.pred[p] === SHARE[p]; return '<tr><th scope="row">' + esc(POS_NAME[p]) + '</th><td>' + prog.pred[p] + '</td><td>' + SHARE[p] + '</td><td>' + (ok ? '✔ identique' : '→ écart de ' + Math.abs(prog.pred[p] - SHARE[p])) + '</td></tr>'; }).join('') + '</tbody>';
