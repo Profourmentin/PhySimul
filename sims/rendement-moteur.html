@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rendement d'un moteur électrique · Simulabo PhCh</title>
+<meta name="description" content="Fais soulever des masses à un moteur-treuil, mesure U, I et la durée de montée, établis le bilan de puissance, calcule le rendement et identifie l'origine des pertes.">
+<link rel="stylesheet" href="../shared/simulabo.css">
+<style>
+/* Couleurs propres : une par puissance, toujours doublée d'un libellé (et d'un motif dans les barres). */
+:root { --c-utile: #047857; --c-joule: #B45309; --c-frot: #64748B; }
+@media (prefers-color-scheme: dark) { :root { --c-utile: #34D399; --c-joule: #FBBF24; --c-frot: #94A3B8; } }
+.crumb a { display: inline-flex; align-items: center; min-height: var(--tap); }
+#sim { min-width: 0; width: 100%; }
+.card .comp { align-self: flex-start; }
+.probleme { padding: 10px 12px; border-left: 4px solid var(--accent); background: var(--bg); border-radius: var(--radius-sm); }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field > label, fieldset legend { font-weight: 600; padding: 0; }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.opt { display: flex; align-items: center; gap: 10px; min-height: var(--tap); cursor: pointer; }
+.opt input { width: 22px; height: 22px; flex: none; margin: 0; accent-color: var(--accent); }
+textarea, select, input.ans { font: 400 16px/1.45 var(--font-body); padding: 8px 10px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--bg); color: var(--ink); max-width: 100%; }
+textarea { width: 100%; min-height: 4.5em; resize: vertical; }
+select, input.ans { min-height: var(--tap); }
+input.ans { width: 8.5em; font-family: var(--font-data); }
+.chaine { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+.chaine select { width: 100%; }
+.banc svg, .fig svg { display: block; width: 100%; height: auto; }
+.banc { padding: 8px; }
+.banc-ctl { padding: 12px; display: flex; flex-direction: column; gap: 12px; border-top: 1px solid var(--line); }
+.banc-ctl .tabs { overflow: visible; }
+.banc-ctl .tab { flex: 1 1 0; white-space: normal; }
+.readouts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.lcd { padding: 8px; }
+.lcd .v { font-size: clamp(20px, 5.5vw, 32px); }
+table.mesures th, table.mesures td { padding: 6px 8px; }
+@media (max-width: 520px) { table.mesures { font-size: 13px; } table.mesures th, table.mesures td { padding: 5px 4px; } #tbl button { padding: 4px; min-width: 36px; } }
+#montage { max-width: 680px; margin: 0 auto; }
+table.mesures button { min-height: var(--tap); padding: 4px 10px; font-family: var(--font-data); }
+table.mesures tr[aria-selected="true"] td { background: var(--info-bg); }
+.calc { display: grid; gap: 10px; }
+.calc .line { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.calc .line label { flex: 1 1 14em; font-weight: 600; }
+.calc .line .u { width: 2em; font-family: var(--font-data); }
+.calc .msg { flex: 1 1 100%; font-size: 14px; }
+.msg[data-tone="ok"] { color: var(--ok); } .msg[data-tone="bad"] { color: var(--bad); }
+.bars { display: flex; flex-direction: column; gap: 12px; }
+.bar { display: flex; height: 26px; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); }
+.bar i, .key i { display: block; }
+.utile { background: var(--c-utile); }
+.joule { background: repeating-linear-gradient(45deg, var(--c-joule) 0 6px, color-mix(in srgb, var(--c-joule) 55%, var(--surface)) 6px 10px); }
+.frot  { background: repeating-linear-gradient(90deg, var(--c-frot) 0 3px, color-mix(in srgb, var(--c-frot) 45%, var(--surface)) 3px 7px); }
+.key { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; }
+.key span { display: inline-flex; align-items: center; gap: 6px; }
+.key i { width: 18px; height: 14px; border-radius: 3px; }
+.mesure-bloc { padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg); }
+#print-zone { display: none; }
+@media print {
+  body > *:not(#print-zone) { display: none !important; }
+  #print-zone { display: block; white-space: pre-wrap; color: #000; font: 11pt/1.4 var(--font-body); }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#sim">Aller à la simulation</a>
+<div class="wrap">
+  <p class="crumb"><a href="../index.html">← Catalogue des simulations</a></p>
+
+  <header>
+    <p class="kicker" data-theme="energie">L'énergie : conversions et transferts · Première spé</p>
+    <h1>Rendement d'un moteur électrique</h1>
+    <p class="sub">Un moteur-treuil soulève des masses. Toute l'énergie électrique consommée sert-elle à soulever ?</p>
+  </header>
+
+  <main id="sim" class="wrap" style="gap:16px">
+
+    <section class="card" aria-labelledby="h1">
+      <span class="comp" data-comp="app"><abbr title="S'approprier">APP</abbr> · Reformuler la problématique</span>
+      <h2 id="h1">1. La situation</h2>
+      <p>Les moteurs électriques équipent les vélos à assistance, les ascenseurs et les treuils de levage. Toute l'énergie électrique qu'ils consomment n'est pas convertie en énergie mécanique utile.</p>
+      <p class="probleme"><b>Problématique.</b> Comment mesurer expérimentalement le rendement d'un moteur-treuil et identifier l'origine des pertes énergétiques ?</p>
+      <div class="field">
+        <label for="t-app">Avec tes mots : que faut-il déterminer, et à partir de quelles mesures ?</label>
+        <textarea id="t-app" data-save></textarea>
+      </div>
+      <p class="help">Données : h = 0,80 m ; g = 9,81 N·kg⁻¹ ; résistance des enroulements du moteur r′ = 2,2 Ω.</p>
+    </section>
+
+    <section class="card" aria-labelledby="h2">
+      <span class="comp" data-comp="ana"><abbr title="Analyser / Raisonner">ANA</abbr> · Modéliser le convertisseur</span>
+      <h2 id="h2">2. La chaîne de puissance</h2>
+      <p>Le moteur-treuil est un convertisseur. Indique la nature de chaque puissance.</p>
+      <div class="chaine" id="chaine"></div>
+      <div class="row"><button type="button" class="primary" id="b-chaine">Vérifier ma chaîne</button></div>
+      <p id="fb-chaine" class="fb" role="status" hidden></p>
+    </section>
+
+    <section class="card" aria-labelledby="h3">
+      <span class="comp" data-comp="ana"><abbr title="Analyser / Raisonner">ANA</abbr> · Prévoir</span>
+      <h2 id="h3">3. Mon hypothèse, avant de mesurer</h2>
+      <fieldset><legend>Si la masse soulevée passe de 100 g à 300 g, le rendement du moteur-treuil…</legend>
+        <label class="opt"><input type="radio" name="hyp" value="augmente" data-save> augmente</label>
+        <label class="opt"><input type="radio" name="hyp" value="constant" data-save> reste le même</label>
+        <label class="opt"><input type="radio" name="hyp" value="diminue" data-save> diminue</label>
+        <label class="opt"><input type="radio" name="hyp" value="maximum" data-save> augmente puis diminue</label>
+      </fieldset>
+      <div class="field">
+        <label for="t-hyp">Je fais cette hypothèse parce que…</label>
+        <textarea id="t-hyp" data-save></textarea>
+      </div>
+      <fieldset><legend>Mon degré de certitude</legend>
+        <div class="row">
+          <label class="opt"><input type="radio" name="cert" value="pas sûr·e" data-save> pas sûr·e</label>
+          <label class="opt"><input type="radio" name="cert" value="assez sûr·e" data-save> assez sûr·e</label>
+          <label class="opt"><input type="radio" name="cert" value="très sûr·e" data-save> très sûr·e</label>
+        </div>
+      </fieldset>
+    </section>
+
+    <section class="stage banc" aria-labelledby="h4">
+      <div class="banc-ctl" style="border:0">
+        <span class="comp" data-comp="rea" style="align-self:flex-start"><abbr title="Réaliser">RÉA</abbr> · Mesurer</span>
+        <h2 id="h4">4. Le banc de mesure</h2>
+        <p class="help">Mesure au moins les masses de 100 g, 200 g et 300 g.</p>
+      </div>
+      <svg id="montage" viewBox="0 0 640 450" role="img" aria-label="À gauche, le circuit : alimentation 6 V, ampèremètre en série, moteur, voltmètre en dérivation. À droite, le treuil qui monte la masse entre deux repères distants de 0,80 m."></svg>
+      <div class="banc-ctl">
+        <div id="sl-m"></div>
+        <div id="modes" class="tabs" role="group" aria-label="Mesure de la durée">
+          <button class="tab" data-mode="auto">Barrières optiques</button>
+          <button class="tab" data-mode="man">Chronomètre manuel</button>
+        </div>
+        <div class="readouts" id="lcds"></div>
+        <div class="row">
+          <button type="button" class="primary" id="b-run">Alimenter le moteur</button>
+          <button type="button" id="b-chrono" hidden>Démarrer le chrono</button>
+          <button type="button" id="b-add" disabled>Noter dans le tableau</button>
+        </div>
+        <p id="st-banc" class="status" aria-live="polite"></p>
+        <div id="bruit-hote"></div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="h-tab">
+      <h2 id="h-tab">Tableau de mesures</h2>
+      <div class="tablewrap"><table class="mesures" id="tbl" aria-labelledby="h-tab"></table></div>
+      <p class="help">◇ chronomètre manuel · * calculé par le tableur · ? à calculer (étape 5).</p>
+      <div class="row">
+        <button type="button" id="b-tableur" disabled>Calculer η pour les autres lignes (tableur)</button>
+        <button type="button" id="b-undo">Supprimer la dernière ligne</button>
+      </div>
+      <p id="st-tab" class="status" aria-live="polite"></p>
+    </section>
+
+    <section class="card" aria-labelledby="h5">
+      <span class="comp" data-comp="rea"><abbr title="Réaliser">RÉA</abbr> · Calculer</span>
+      <h2 id="h5">5. Bilan de puissance et rendement</h2>
+      <p id="calc-ligne" class="mesure-bloc">Note d'abord une mesure dans le tableau.</p>
+      <div class="calc" id="calc"></div>
+      <div class="row"><button type="button" class="primary" id="b-calc" disabled>Vérifier mes calculs</button></div>
+      <p class="help">P élec, P utile et η suffisent pour une ligne. Détaille les pertes pour au moins une ligne (200 g par exemple). Garde 3 chiffres significatifs dans les calculs intermédiaires.</p>
+      <div class="fig" id="sankey"></div>
+    </section>
+
+    <section class="card" aria-labelledby="h6">
+      <span class="comp" data-comp="val"><abbr title="Valider">VAL</abbr> · Confronter mon hypothèse</span>
+      <h2 id="h6">6. Le rendement en fonction de la masse</h2>
+      <div class="fig"><svg id="graphe" viewBox="0 0 640 400" role="img" aria-label="Graphique du rendement en pourcentage en fonction de la masse soulevée en grammes."></svg></div>
+      <p class="help">Ronds : barrières optiques. Losanges : chronomètre manuel.</p>
+      <p id="rappel" class="mesure-bloc"></p>
+      <fieldset><legend>Mon hypothèse est…</legend>
+        <label class="opt"><input type="radio" name="jug" value="confirmée" data-save> confirmée par mes mesures</label>
+        <label class="opt"><input type="radio" name="jug" value="à nuancer" data-save> à nuancer</label>
+        <label class="opt"><input type="radio" name="jug" value="infirmée" data-save> infirmée par mes mesures</label>
+      </fieldset>
+      <div class="field">
+        <label for="t-jug">Appuie-toi sur au moins trois valeurs de η.</label>
+        <textarea id="t-jug" data-save></textarea>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="h7">
+      <span class="comp" data-comp="val"><abbr title="Valider">VAL</abbr> · Juger un écart</span>
+      <h2 id="h7">7. Peut-on se fier à un écart de rendement ?</h2>
+      <p>Répète plusieurs fois la mesure à 100 g puis à 200 g, au chronomètre manuel. Le tableur calcule la moyenne de η et son incertitude-type u = s / √N (s : écart-type de la série ; il faut au moins 2 mesures).</p>
+      <div class="tablewrap"><table class="mesures" id="stats"></table></div>
+      <div class="field">
+        <label for="t-inc">L'écart entre les rendements à 100 g et à 200 g est-il significatif ? Justifie avec les incertitudes. Que suggèrent les mesures à 150 g ?</label>
+        <textarea id="t-inc" data-save></textarea>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="h8">
+      <span class="comp" data-comp="val"><abbr title="Valider">VAL</abbr> · Critiquer une conclusion</span>
+      <h2 id="h8">8. Où part la puissance ?</h2>
+      <div class="key"><span><i class="utile"></i>utile</span><span><i class="joule"></i>effet Joule</span><span><i class="frot"></i>frottements</span></div>
+      <div class="bars" id="bars"></div>
+      <div class="field">
+        <label for="t-crit">Un binôme écrit : « À 300 g, le moteur perd surtout de la puissance par effet Joule. » Es-tu d'accord ? Corrige ou complète sa phrase avec des valeurs.</label>
+        <textarea id="t-crit" data-save></textarea>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="h9">
+      <span class="comp" data-comp="com"><abbr title="Communiquer">COM</abbr> · Conclure</span>
+      <h2 id="h9">9. Ma conclusion</h2>
+      <div class="field">
+        <label for="t-concl">Réponds à la problématique : méthode de mesure, valeur(s) du rendement, origine des pertes, influence de la charge.</label>
+        <textarea id="t-concl" rows="6" data-save></textarea>
+      </div>
+      <div class="row">
+        <button type="button" class="primary" id="b-copy">Copier mon carnet</button>
+        <button type="button" id="b-print">Imprimer / PDF</button>
+        <button type="button" id="b-restart">Recommencer</button>
+      </div>
+      <p id="st-com" class="status" aria-live="polite"></p>
+      <textarea id="t-carnet" hidden readonly aria-label="Carnet à copier"></textarea>
+    </section>
+
+    <details>
+      <summary>Pour aller plus loin</summary>
+      <ul>
+        <li>Modèle : tension d'alimentation constante, montée à vitesse constante (le démarrage est ignoré), r′ constante.</li>
+        <li>Les valeurs à 100 g, 200 g et 300 g sont celles du document de l'activité. Entre 50 g et 400 g, les autres valeurs sont obtenues par interpolation : elles illustrent une tendance, elles ne viennent pas d'un moteur réel.</li>
+        <li>La puissance « frottements » est obtenue par différence : elle regroupe toutes les pertes autres que l'effet Joule (frottements du moteur et du treuil, pertes diverses).</li>
+        <li>Barrières optiques : bruit du site (0,5 %). Chronomètre manuel : la dispersion est la tienne. « Modèle théorique » supprime le bruit des lectures, pas celui de ton chronométrage.</li>
+        <li>Programme de Première spécialité : bilan de puissance, effet Joule, définir et évaluer le rendement d'un convertisseur.</li>
+        <li>Ton travail reste dans ce navigateur : aucune donnée n'est envoyée.</li>
+      </ul>
+    </details>
+  </main>
+
+  <footer class="sim-footer">
+    <span>Simulabo PhCh · simulation libre d'accès, fonctionne hors ligne.</span>
+    <a href="../index.html">Retour au catalogue</a>
+  </footer>
+</div>
+<div id="print-zone"></div>
+
+<script src="../shared/bruit.js"></script>
+<script src="../shared/simulabo.js"></script>
+<script>
+(function () {
+  "use strict";
+  var S = Simulabo, $ = S.$, $$ = S.$$, h = S.h, fmt = S.fmt;
+  var KEY = "simulabo-rendement-moteur-v1";
+  var U0 = 6.0, R = 2.2, G = 9.81, H = 0.80;
+
+  /* ---------- Modèle : passe exactement par les trois essais du document ---------- */
+  function modele(m) {
+    var k = (m - 100) / 100;
+    var I = 0.32 + 0.18 * k + 0.02 * k * (k - 1);
+    var dt = 2.60 + 0.60 * k + 0.175 * k * (k - 1);
+    return { U: U0, I: I, dt: dt, eta: (m / 1000) * G * H / dt / (U0 * I) * 100 };
+  }
+  /* Grandeurs attendues pour une ligne, à partir des valeurs AFFICHÉES de cette ligne */
+  function attendu(r) {
+    var pe = r.U * r.I, pu = (r.m / 1000) * G * H / r.dt, pj = R * r.I * r.I;
+    return { pe: pe, pu: pu, eta: pu / pe * 100, pj: pj, pf: pe - pu - pj };
+  }
+  function arrondi(x, d) { return Number(x.toFixed(d)); }
+
+  var rows = [], sel = -1, run = null, mode = "auto", chaineOk = false, tableur = false;
+
+  /* ---------- Sauvegarde locale ---------- */
+  function champs() { return $$("[data-save]"); }
+  function sauver() {
+    var f = {};
+    champs().forEach(function (el) {
+      if (el.type === "radio") { if (el.checked) f[el.name] = el.value; }
+      else f[el.id] = el.value;
+    });
+    try { localStorage.setItem(KEY, JSON.stringify({ rows: rows, sel: sel, f: f, c: $$("#chaine select").map(function (s) { return s.value; }), ok: chaineOk, t: tableur })); } catch (e) {}
+  }
+
+  /* ---------- 2. Chaîne ---------- */
+  var NATURES = ["puissance électrique absorbée", "puissance mécanique utile", "puissance perdue par effet Joule", "puissance perdue par frottements", "puissance chimique convertie"];
+  var FLECHES = ["Flèche entrante", "Flèche sortante, vers la charge", "Perte liée au courant dans les enroulements", "Perte liée aux pièces en mouvement"];
+  FLECHES.forEach(function (lab, i) {
+    var s = h("select", { id: "ch" + i }, h("option", { value: "", text: "Choisir…" }));
+    NATURES.forEach(function (n, j) { s.appendChild(h("option", { value: String(j), text: n })); });
+    s.addEventListener("change", sauver);
+    $("#chaine").appendChild(h("div", { class: "field" }, h("label", { for: "ch" + i, text: lab }), s));
+  });
+  function verifChaine() {
+    var faux = [];
+    $$("#chaine select").forEach(function (s, i) { if (s.value !== String(i)) faux.push(FLECHES[i].toLowerCase()); });
+    chaineOk = !faux.length;
+    var fb = $("#fb-chaine"); fb.hidden = false; fb.setAttribute("data-tone", chaineOk ? "ok" : "warn");
+    fb.innerHTML = chaineOk
+      ? "<b>Chaîne correcte.</b> Conservation : P élec = P utile + P J + P frot, avec P élec = U·I, P utile = m·g·h / Δt, P J = r′·I². Le rendement compare ce qui est utile à ce qui est absorbé : η = P utile / P élec."
+      : "<b>À revoir :</b> " + faux.join(" ; ") + ". Demande-toi d'où vient la puissance, ce que l'on veut obtenir, et ce qui est « perdu ».";
+    sauver();
+  }
+  $("#b-chaine").addEventListener("click", verifChaine);
+
+  /* ---------- 4. Banc ---------- */
+  var masse = S.slider("#sl-m", { label: "Masse marquée m", unit: "g", min: 50, max: 400, step: 50, value: 200, digits: 0, bounds: true, onInput: razBanc });
+  var lU = S.readout("#lcds", { label: "Tension U", unit: "V", digits: 2 });
+  var lI = S.readout("#lcds", { label: "Intensité I", unit: "A", digits: 3 });
+  var lT = S.readout("#lcds", { label: "Durée Δt", unit: "s", digits: 2 });
+
+  var svg = $("#montage"), NS = "http://www.w3.org/2000/svg";
+  var Y_BAS = 350, Y_HAUT = 150, Y_DEP = 390, Y_FIN = 125;   // 200 unités = 0,80 m
+  function dessinerMontage() {
+    var st = 'fill="none" stroke="var(--ink)" stroke-width="3"';
+    var tx = 'fill="var(--ink)" style="font:600 22px var(--font-body)"';
+    var s = '<path ' + st + ' d="M50 190V70H95 M145 70H220V150 M220 210V330H50V250 M220 120H285V150 M285 210V240H220"/>';
+    s += '<rect x="15" y="190" width="90" height="60" rx="8" fill="var(--surface)" stroke="var(--ink)" stroke-width="3"/><text x="60" y="228" text-anchor="middle" ' + tx + '>6,0 V</text>';
+    function rond(x, y, r, l) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="var(--surface)" stroke="var(--ink)" stroke-width="3"/><text x="' + x + '" y="' + (y + 8) + '" text-anchor="middle" ' + tx + '>' + l + '</text>'; }
+    s += rond(120, 70, 25, "A") + rond(220, 180, 30, "M") + rond(285, 180, 30, "V");
+    s += '<path d="M155 58l16 12l-16 12" fill="none" stroke="var(--c-energie)" stroke-width="4"/><text x="166" y="48" text-anchor="middle" ' + tx + '>I</text>';
+    s += '<text id="aff-i" x="120" y="128" text-anchor="middle" ' + tx + '></text><text id="aff-u" x="285" y="272" text-anchor="middle" ' + tx + '></text>';
+    /* potence, tambour, fil, masse */
+    s += '<path ' + st + ' stroke-width="7" d="M375 425V55H460 M345 425H600"/>';
+    s += '<circle cx="480" cy="62" r="28" fill="var(--surface)" stroke="var(--ink)" stroke-width="4"/><g id="rayon"><path d="M480 36V88M454 62H506" stroke="var(--ink)" stroke-width="3"/></g>';
+    s += '<text x="480" y="24" text-anchor="middle" ' + tx + '>Treuil</text>';
+    s += '<line id="fil" x1="508" y1="62" x2="508" y2="' + Y_DEP + '" stroke="var(--ink)" stroke-width="3"/>';
+    [[Y_BAS, "bas"], [Y_HAUT, "haut"]].forEach(function (r) {
+      s += '<line x1="440" y1="' + r[0] + '" x2="600" y2="' + r[0] + '" stroke="var(--c-position)" stroke-width="3" stroke-dasharray="8 6"/><text x="466" y="' + (r[0] - 8) + '" text-anchor="end" ' + tx + '>' + r[1] + '</text>';
+    });
+    s += '<path d="M590 ' + (Y_BAS - 4) + 'V' + (Y_HAUT + 4) + 'M582 ' + (Y_HAUT + 18) + 'L590 ' + (Y_HAUT + 4) + 'L598 ' + (Y_HAUT + 18) + '" fill="none" stroke="var(--c-position)" stroke-width="3"/>';
+    s += '<text x="632" y="256" text-anchor="end" ' + tx + '>0,80 m</text>';
+    s += '<g id="masse"><rect x="478" y="0" width="60" height="34" rx="5" fill="var(--surface)" stroke="var(--ink)" stroke-width="3"/><text id="aff-m" x="508" y="24" text-anchor="middle" ' + tx + '></text></g>';
+    svg.innerHTML = s;
+  }
+  dessinerMontage();                       // avant S.tabs, qui appelle razBanc à l'initialisation
+  function placer(y) {
+    $("#masse").setAttribute("transform", "translate(0 " + y + ")");
+    $("#fil").setAttribute("y2", y);
+    $("#rayon").setAttribute("transform", "rotate(" + ((Y_DEP - y) * 2.2) + " 480 62)");
+  }
+  var raf = 0;
+  function razBanc() {
+    cancelAnimationFrame(raf); run = null;
+    lU.set("–"); lI.set("–"); lT.set("–");
+    $("#aff-m").textContent = masse.get() + " g"; $("#aff-i").textContent = ""; $("#aff-u").textContent = "";
+    placer(Y_DEP);
+    $("#b-add").disabled = true; $("#b-run").disabled = false;
+    $("#b-chrono").hidden = mode !== "man"; $("#b-chrono").disabled = true; $("#b-chrono").textContent = "Démarrer le chrono";
+    $("#st-banc").textContent = mode === "man"
+      ? "Alimente le moteur, démarre le chrono quand le dessus de la masse franchit le repère bas, arrête-le au repère haut."
+      : "Les barrières optiques mesurent la durée entre les deux repères.";
+  }
+  function lectures() {
+    lU.set(run.U); lI.set(run.I);
+    $("#aff-i").textContent = fmt(run.I, 3) + " A"; $("#aff-u").textContent = fmt(run.U, 2) + " V";
+  }
+  function alimenter() {
+    razBanc();
+    var mo = modele(masse.get());
+    run = { m: masse.get(), mo: mo, U: arrondi(Bruit.appliquer(mo.U), 2), I: arrondi(Bruit.appliquer(mo.I), 3), dt: null, t0: null, mode: mode };
+    lectures();
+    $("#b-run").disabled = true;
+    if (mode === "auto") run.dtCapteur = arrondi(Bruit.appliquer(mo.dt), 2);
+    if (mode === "auto" && S.reducedMotion) { placer(Y_FIN); finir(run.dtCapteur); $("#b-run").disabled = false; return; }
+    if (mode === "man") { $("#b-chrono").disabled = false; $("#b-chrono").focus(); }
+    $("#st-banc").textContent = "Le moteur est alimenté : la masse monte.";
+    var v = (Y_BAS - Y_HAUT) / mo.dt, debut = performance.now(), cur = run;
+    (function image(now) {
+      if (run !== cur) return;
+      var y = Math.max(Y_FIN, Y_DEP - v * Math.max(0, now - debut) / 1000);
+      placer(y);
+      if (y > Y_FIN) { raf = requestAnimationFrame(image); return; }
+      $("#b-run").disabled = false;
+      if (cur.mode === "auto") finir(cur.dtCapteur);
+      else if (cur.dt == null) $("#st-banc").textContent = cur.t0 == null ? "La masse est arrivée sans chronométrage : recommence." : "La masse est arrivée : arrête le chrono, ou recommence.";
+    })(debut);
+  }
+  function finir(dt) {
+    run.dt = dt; lT.set(dt);
+    $("#b-add").disabled = false;
+    $("#st-banc").textContent = "Mesure terminée : note-la dans le tableau.";
+  }
+  function chrono() {
+    if (!run) return;
+    if (run.t0 == null) { run.t0 = performance.now(); $("#b-chrono").textContent = "Arrêter le chrono"; lT.set("…"); return; }
+    var dt = arrondi((performance.now() - run.t0) / 1000, 2);
+    $("#b-chrono").disabled = true;
+    if (dt < 0.5) { lT.set("–"); $("#st-banc").textContent = "Durée trop courte pour être une montée : relance le moteur."; $("#b-run").disabled = false; return; }
+    finir(dt);
+  }
+  $("#b-run").addEventListener("click", alimenter);
+  $("#b-chrono").addEventListener("click", chrono);
+  $("#b-add").addEventListener("click", function () {
+    if (!run || run.dt == null) return;
+    if (rows.length >= 40) { $("#st-banc").textContent = "Tableau complet (40 lignes) : supprime des lignes."; return; }
+    var r = { m: run.m, U: run.U, I: run.I, dt: run.dt, man: run.mode === "man", ok: false, auto: false, pertes: false };
+    if (tableur) { r.ok = true; r.auto = true; }
+    rows.push(r); sel = rows.length - 1;
+    $("#b-add").disabled = true;
+    $("#st-banc").textContent = "Ligne " + rows.length + " ajoutée.";
+    tout();
+  });
+  S.tabs("#modes", function (v) { mode = v; razBanc(); }, "auto");
+
+  /* ---------- Tableau ---------- */
+  function tableau() {
+    var t = $("#tbl"); t.textContent = "";
+    var tr = h("tr");
+    ["ligne", "m (g)", "U (V)", "I (A)", "Δt (s)", "η (%)"].forEach(function (x) { tr.appendChild(h("th", { scope: "col", text: x })); });
+    t.appendChild(h("thead", null, tr));
+    var b = h("tbody");
+    if (!rows.length) b.appendChild(h("tr", null, h("td", { colspan: 6, class: "empty", text: "Aucune mesure pour l'instant." })));
+    rows.forEach(function (r, i) {
+      var btn = h("button", { type: "button", "aria-pressed": String(i === sel), "aria-label": "Travailler sur la ligne " + (i + 1), text: String(i + 1), onclick: function () { sel = i; tout(); $("#tbl").querySelectorAll("button")[i].focus(); } });
+      b.appendChild(h("tr", { "aria-selected": String(i === sel) },
+        h("td", null, btn), h("td", { text: fmt(r.m, 0) }), h("td", { text: fmt(r.U, 2) }), h("td", { text: fmt(r.I, 3) }),
+        h("td", { text: fmt(r.dt, 2) + (r.man ? " ◇" : "") }),
+        h("td", { text: r.ok ? fmt(attendu(r).eta, 1) + (r.auto ? " *" : "") : "?" })));
+    });
+    t.appendChild(b);
+    var faites = {};
+    rows.forEach(function (r) { if (r.ok && !r.auto) faites[r.m] = 1; });
+    var n = Object.keys(faites).length;
+    $("#b-tableur").disabled = tableur || n < 3;
+    $("#b-tableur").textContent = tableur ? "Tableur activé" : "Calculer η pour les autres lignes (tableur, " + Math.min(n, 3) + "/3 masses faites à la main)";
+  }
+  $("#b-tableur").addEventListener("click", function () {
+    tableur = true;
+    rows.forEach(function (r) { if (!r.ok) { r.ok = true; r.auto = true; } });
+    $("#st-tab").textContent = "Tu sais calculer η : le tableur le fait désormais pour toi.";
+    tout();
+  });
+  $("#b-undo").addEventListener("click", function () {
+    if (!rows.length) return;
+    rows.pop(); sel = Math.min(sel, rows.length - 1);
+    $("#st-tab").textContent = "Dernière ligne supprimée."; tout();
+  });
+
+  /* ---------- 5. Calculs ---------- */
+  var CALC = [
+    { k: "pe", lab: "Puissance électrique absorbée P<sub>élec</sub>", u: "W" },
+    { k: "pu", lab: "Puissance mécanique utile P<sub>utile</sub>", u: "W" },
+    { k: "eta", lab: "Rendement η", u: "%" },
+    { k: "pj", lab: "Perte par effet Joule P<sub>J</sub>", u: "W", opt: true },
+    { k: "pf", lab: "Perte par frottements P<sub>frot</sub>", u: "W", opt: true }
+  ];
+  CALC.forEach(function (c) {
+    var input = h("input", { type: "text", inputmode: "decimal", class: "ans", id: "c-" + c.k, autocomplete: "off" });
+    input.addEventListener("keydown", function (e) { if (e.key === "Enter") verifCalc(); });
+    $("#calc").appendChild(h("div", { class: "line" }, h("label", { for: "c-" + c.k, html: c.lab }), input, h("span", { class: "u", text: c.u }), h("span", { class: "msg", id: "m-" + c.k, "aria-live": "polite" })));
+  });
+  function diagnostic(k, v, x, r) {
+    function pres(a, b) { return Math.abs(a - b) <= Math.abs(b) * 0.04; }
+    if (k === "pe" && pres(v, r.U / r.I)) return "Tu as divisé U par I : une puissance électrique est le produit U × I.";
+    if (k === "pu" && pres(v, x.pu * 1000)) return "1000 fois trop grand : la masse doit être en kilogrammes.";
+    if (k === "pu" && pres(v, (r.m / 1000) * G * H)) return "C'est une énergie (en J). Une puissance est une énergie divisée par une durée.";
+    if (k === "eta" && v > 100) return "Un rendement ne dépasse jamais 100 % : vérifie quelle puissance est au numérateur.";
+    if (k === "eta" && pres(v, x.eta / 100)) return "C'est la valeur décimale : ici on attend un pourcentage.";
+    if (k === "pj" && pres(v, R * r.I)) return "Il manque le carré : P J = r′ × I².";
+    if (k === "pf" && pres(v, x.pe - x.pu)) return "C'est le total des pertes : retire encore P J.";
+    return v > x[k] ? "Valeur trop grande : relis les données de la ligne." : "Valeur trop petite : relis les données de la ligne.";
+  }
+  function verifCalc() {
+    var r = rows[sel]; if (!r) return;
+    var x = attendu(r), bon = {};
+    CALC.forEach(function (c) {
+      var el = $("#c-" + c.k), msg = $("#m-" + c.k), v = S.parseNum(el.value);
+      el.removeAttribute("aria-invalid"); msg.textContent = ""; msg.removeAttribute("data-tone");
+      if (!el.value.trim()) { if (!c.opt) { msg.textContent = "À compléter."; } return; }
+      var tol = c.k === "pf" ? Math.max(0.06, Math.abs(x.pf) * 0.03) : Math.abs(x[c.k]) * 0.035;
+      var ok = !isNaN(v) && Math.abs(v - x[c.k]) <= tol;
+      bon[c.k] = ok;
+      msg.setAttribute("data-tone", ok ? "ok" : "bad");
+      if (!ok) el.setAttribute("aria-invalid", "true");
+      msg.textContent = isNaN(v) ? "✗ Entre un nombre (virgule acceptée)." : ok ? "✓ Correct." : "✗ " + diagnostic(c.k, v, x, r);
+    });
+    if (bon.pe && bon.pu && bon.eta) { r.ok = true; r.auto = false; if (bon.pj && bon.pf) r.pertes = true; tout(true); }
+  }
+  $("#b-calc").addEventListener("click", verifCalc);
+  var ligneAffichee = null;
+  function calcul(garder) {
+    var r = rows[sel];
+    $("#b-calc").disabled = !r;
+    $$("#calc input").forEach(function (i) { i.disabled = !r; });
+    $("#calc-ligne").innerHTML = r
+      ? "<b>Ligne " + (sel + 1) + "</b> (change de ligne avec les numéros du tableau) : m = " + fmt(r.m, 0) + " g ; U = " + fmt(r.U, 2) + " V ; I = " + fmt(r.I, 3) + " A ; Δt = " + fmt(r.dt, 2) + " s."
+      : "Note d'abord une mesure dans le tableau.";
+    if (!garder && r !== ligneAffichee) CALC.forEach(function (c) { var i = $("#c-" + c.k); i.value = ""; i.removeAttribute("aria-invalid"); $("#m-" + c.k).textContent = ""; });
+    ligneAffichee = r;
+    sankey(r);
+  }
+  function sankey(r) {
+    var host = $("#sankey"); host.textContent = "";
+    if (!r || !r.ok) return;
+    var x = attendu(r), E = 130, wu = E * x.pu / x.pe, wj = E * x.pj / x.pe, wf = E - wu - wj;
+    var tx = 'fill="var(--ink)" style="font:600 22px var(--font-body)"';
+    var y0 = 50, s = '<rect x="10" y="' + y0 + '" width="230" height="' + E + '" fill="var(--accent)" opacity=".35"/>';
+    s += '<path d="M240 ' + y0 + 'H590l30 ' + (wu / 2) + 'l-30 ' + (wu / 2) + 'H240Z" fill="var(--c-utile)"/>';
+    var yj = y0 + wu, yf = yj + wj;
+    s += '<path d="M240 ' + yj + 'C' + (400 + wf) + ' ' + yj + ' ' + (420 + wf) + ' ' + (yj + 40) + ' ' + (420 + wf) + ' 260H' + (420 + wf - wj) + 'C' + (420 + wf - wj) + ' ' + (yf + 30) + ' ' + (380) + ' ' + yf + ' 240 ' + yf + 'Z" fill="var(--c-joule)"/>';
+    s += '<path d="M240 ' + yf + 'C' + (250 + wf) + ' ' + yf + ' ' + (260 + wf) + ' ' + (yf + 30) + ' ' + (260 + wf) + ' 260H260C260 ' + (y0 + E + 20) + ' 250 ' + (y0 + E) + ' 240 ' + (y0 + E) + 'Z" fill="var(--c-frot)"/>';
+    s += '<text x="12" y="36" ' + tx + '>P élec ' + fmt(x.pe, 2) + ' W</text><text x="628" y="36" text-anchor="end" ' + tx + '>P utile ' + fmt(x.pu, 2) + ' W</text>';
+    s += '<text x="255" y="292" ' + tx + '>P frot ' + fmt(x.pf, 2) + ' W</text><text x="628" y="292" text-anchor="end" ' + tx + '>P J ' + fmt(x.pj, 2) + ' W</text>';
+    if (!r.pertes) s = s.replace(/P frot [^<]*/, "P frot ?").replace(/P J [^<]*/, "P J ?");
+    host.innerHTML = '<svg viewBox="0 0 640 305" role="img" aria-label="Diagramme de puissance de la ligne choisie : ' + fmt(x.pe, 2) + ' watts absorbés, ' + fmt(x.pu, 2) + ' watts utiles, le reste perdu par effet Joule et frottements.">' + s + '</svg>';
+  }
+
+  /* ---------- 6 à 8. Graphe, incertitude, répartition ---------- */
+  function parMasse() {
+    var g = {};
+    rows.forEach(function (r) { if (r.ok) (g[r.m] = g[r.m] || []).push(r); });
+    return Object.keys(g).map(Number).sort(function (a, b) { return a - b; }).map(function (m) { return { m: m, l: g[m] }; });
+  }
+  function moy(a) { return a.reduce(function (s, v) { return s + v; }, 0) / a.length; }
+  function graphe() {
+    var tx = 'fill="var(--ink)" style="font:500 20px var(--font-body)"';
+    var pts = rows.filter(function (r) { return r.ok; });
+    var max = Math.max(25, Math.ceil(Math.max.apply(null, pts.map(function (r) { return attendu(r).eta; }).concat([0])) / 5) * 5);
+    function X(m) { return 70 + m / 450 * 550; }
+    function Y(e) { return 340 - e / max * 300; }
+    var s = "";
+    for (var e = 0; e <= max; e += 5) s += '<line x1="70" x2="620" y1="' + Y(e) + '" y2="' + Y(e) + '" stroke="var(--line)"/><text x="60" y="' + (Y(e) + 7) + '" text-anchor="end" ' + tx + '>' + e + '</text>';
+    for (var m = 0; m <= 400; m += 100) s += '<line x1="' + X(m) + '" x2="' + X(m) + '" y1="340" y2="347" stroke="var(--ink)"/><text x="' + X(m) + '" y="368" text-anchor="middle" ' + tx + '>' + m + '</text>';
+    s += '<path d="M70 30V340H625" fill="none" stroke="var(--ink)" stroke-width="2"/><text x="10" y="24" ' + tx + '>η (%)</text><text x="620" y="394" text-anchor="end" ' + tx + '>m (g)</text>';
+    if (Bruit.theorique() && parMasse().length >= 3) {
+      var d = ""; for (var k = 50; k <= 400; k += 5) d += (d ? "L" : "M") + X(k) + " " + Y(modele(k).eta);
+      s += '<path d="' + d + '" fill="none" stroke="var(--c-utile)" stroke-width="2" stroke-dasharray="7 5"/>';
+    }
+    pts.forEach(function (r) {
+      var cx = X(r.m), cy = Y(attendu(r).eta);
+      s += r.man ? '<path d="M' + cx + ' ' + (cy - 9) + 'l9 9l-9 9l-9-9Z" fill="none" stroke="var(--c-joule)" stroke-width="3"/>'
+                 : '<circle cx="' + cx + '" cy="' + cy + '" r="7" fill="var(--c-utile)"/>';
+    });
+    if (!pts.length) s += '<text x="345" y="190" text-anchor="middle" ' + tx + '>Calcule η pour placer un point.</text>';
+    $("#graphe").innerHTML = s;
+    $("#graphe").setAttribute("aria-label", "Rendement en fonction de la masse. " + (pts.length ? parMasse().map(function (g) { return g.m + " grammes : " + fmt(moy(g.l.map(function (r) { return attendu(r).eta; })), 1) + " %"; }).join(" ; ") : "Aucun point."));
+  }
+  function stats() {
+    var t = $("#stats"); t.textContent = "";
+    var tr = h("tr"); ["m (g)", "durée", "N", "η moyen (%)", "u(η) (%)"].forEach(function (x) { tr.appendChild(h("th", { scope: "col", text: x })); });
+    t.appendChild(h("thead", null, tr));
+    var b = h("tbody"), g = [];
+    parMasse().forEach(function (p) {      // on ne mélange pas les deux méthodes dans une même série
+      [false, true].forEach(function (man) {
+        var l = p.l.filter(function (r) { return r.man === man; });
+        if (l.length) g.push({ m: p.m, man: man, l: l });
+      });
+    });
+    if (!g.length) b.appendChild(h("tr", null, h("td", { colspan: 5, class: "empty", text: "Aucun rendement calculé." })));
+    g.forEach(function (p) {
+      var v = p.l.map(function (r) { return attendu(r).eta; }), mu = moy(v), n = v.length, u = "–";
+      if (n > 1) u = fmt(Math.sqrt(v.reduce(function (s, x) { return s + (x - mu) * (x - mu); }, 0) / (n - 1) / n), 2);
+      b.appendChild(h("tr", null, h("td", { text: fmt(p.m, 0) }), h("td", { text: p.man ? "◇ manuel" : "barrières" }), h("td", { text: String(n) }), h("td", { text: fmt(mu, 1) }), h("td", { text: u })));
+    });
+    t.appendChild(b);
+  }
+  function barres() {
+    var host = $("#bars"); host.textContent = "";
+    var g = parMasse();
+    if (!g.length) { host.appendChild(h("p", { class: "help", text: "Les répartitions apparaissent dès qu'un rendement est calculé." })); return; }
+    g.forEach(function (p) {
+      var u = moy(p.l.map(function (r) { var x = attendu(r); return x.pu / x.pe * 100; }));
+      var j = moy(p.l.map(function (r) { var x = attendu(r); return x.pj / x.pe * 100; }));
+      var f = 100 - u - j;
+      host.appendChild(h("div", null,
+        h("p", { html: "<b>" + p.m + " g</b> : utile " + fmt(u, 0) + " % · Joule " + fmt(j, 0) + " % · frottements " + fmt(f, 0) + " %" }),
+        h("div", { class: "bar", "aria-hidden": "true" }, h("i", { class: "utile", style: "width:" + u + "%" }), h("i", { class: "joule", style: "width:" + j + "%" }), h("i", { class: "frot", style: "width:" + f + "%" }))));
+    });
+  }
+  function choix(nom) { var c = $('input[name="' + nom + '"]:checked'); return c ? c.value : ""; }
+  var HYP = { augmente: "le rendement augmente", constant: "le rendement reste le même", diminue: "le rendement diminue", maximum: "le rendement augmente puis diminue" };
+  function rappel() {
+    var v = choix("hyp");
+    $("#rappel").textContent = v ? "Tu as supposé : « " + HYP[v] + " » (" + (choix("cert") || "certitude non indiquée") + "), parce que : " + ($("#t-hyp").value.trim() || "…") : "Tu n'as pas encore formulé d'hypothèse (étape 3).";
+  }
+  function tout(garder) { tableau(); calcul(garder); graphe(); stats(); barres(); sauver(); }
+
+  /* ---------- 9. Carnet ---------- */
+  function carnet() {
+    function t(id) { return $("#" + id).value.trim() || "(non rédigé)"; }
+    var L = ["RENDEMENT D'UN MOTEUR-TREUIL : MON CARNET", "", "Problématique reformulée : " + t("t-app"),
+      "Chaîne de puissance : " + (chaineOk ? "vérifiée" : "non vérifiée"),
+      "Hypothèse : " + (HYP[choix("hyp")] || "(aucune)") + " (" + (choix("cert") || "certitude non indiquée") + ")", "Parce que : " + t("t-hyp"), "", "MESURES (m ; U ; I ; Δt ; η)"];
+    rows.forEach(function (r, i) { L.push((i + 1) + ". " + r.m + " g ; " + fmt(r.U, 2) + " V ; " + fmt(r.I, 3) + " A ; " + fmt(r.dt, 2) + " s" + (r.man ? " (manuel)" : " (barrières)") + " ; " + (r.ok ? fmt(attendu(r).eta, 1) + " %" + (r.auto ? " (tableur)" : " (calculé à la main)") : "non calculé")); });
+    if (Bruit.theorique()) L.push("(« Modèle théorique » activé au moment de la copie)");
+    L.push("", "Hypothèse " + (choix("jug") || "(non jugée)") + " : " + t("t-jug"), "Écart et incertitudes : " + t("t-inc"), "Critique de la phrase du binôme : " + t("t-crit"), "", "CONCLUSION : " + t("t-concl"));
+    return L.join("\n");
+  }
+  function montrerCarnet(txt) {
+    var z = $("#t-carnet"); z.hidden = false; z.value = txt; z.rows = 12; z.focus(); z.select();
+    $("#st-com").textContent = "Copie automatique impossible : le texte est sélectionné, copie-le.";
+  }
+  $("#b-copy").addEventListener("click", function () {
+    var txt = carnet();
+    try { navigator.clipboard.writeText(txt).then(function () { $("#st-com").textContent = "Carnet copié : colle-le dans ton document ou dans Éléa."; }, function () { montrerCarnet(txt); }); }
+    catch (e) { montrerCarnet(txt); }
+  });
+  $("#b-print").addEventListener("click", function () { $("#print-zone").textContent = carnet(); window.print(); });
+  window.addEventListener("beforeprint", function () { $("#print-zone").textContent = carnet(); });
+  var armé = 0;
+  $("#b-restart").addEventListener("click", function () {
+    if (Date.now() - armé > 6000) { armé = Date.now(); $("#st-com").textContent = "Tout sera effacé. Appuie une seconde fois sur « Recommencer » pour confirmer."; return; }
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    champs().forEach(function (el) { if (el.type === "radio") el.checked = false; else el.value = ""; });
+    $$("#chaine select").forEach(function (s) { s.value = ""; });
+    rows = []; sel = -1; chaineOk = false; tableur = false; armé = 0;
+    $("#fb-chaine").hidden = true; $("#t-carnet").hidden = true; $("#st-tab").textContent = "";
+    masse.set(200, true); razBanc(); rappel(); tout();
+    $("#st-com").textContent = "Activité remise à zéro.";
+  });
+
+  /* ---------- Démarrage ---------- */
+  try {
+    var d = JSON.parse(localStorage.getItem(KEY));
+    if (d) {
+      rows = d.rows || []; sel = d.sel == null ? -1 : d.sel; tableur = !!d.t;
+      champs().forEach(function (el) { if (el.type === "radio") el.checked = d.f[el.name] === el.value; else el.value = d.f[el.id] || ""; });
+      $$("#chaine select").forEach(function (s, i) { s.value = (d.c && d.c[i]) || ""; });
+      if (d.ok) verifChaine();
+    }
+  } catch (e) { rows = []; sel = -1; }
+  champs().forEach(function (el) { el.addEventListener("input", function () { rappel(); sauver(); }); el.addEventListener("change", function () { rappel(); sauver(); }); });
+  Bruit.bascule("#bruit-hote", { onChange: function () { razBanc(); graphe(); } });
+  rappel(); tout();
+})();
+</script>
+</body>
+</html>
