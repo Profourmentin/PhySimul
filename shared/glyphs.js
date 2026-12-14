@@ -208,6 +208,15 @@
       s += '<line class="s" x1="20" y1="52" x2="40" y2="52"/><line class="s" x1="25" y1="60" x2="35" y2="60"/><circle class="sun" cx="100" cy="92" r="5"/>';
       return s;
   });
+  /* Moteur-treuil : moteur, tambour, fil et masse qui monte. */
+  add("treuil", function () {
+      var s = "";
+      s += '<rect class="s" x="24" y="18" width="48" height="36" rx="5"/><line class="s" x1="72" y1="36" x2="112" y2="36"/>';
+      s += '<circle class="s" cx="128" cy="36" r="17"/><circle class="f" cx="128" cy="36" r="3.5"/><line class="s" x1="145" y1="36" x2="145" y2="76"/>';
+      s += '<rect class="f" x="131" y="76" width="28" height="24" rx="3"/>';
+      s += '<path class="v" d="M176 98V58M170 66L176 57L182 66"/><line class="s" style="stroke-width:1.5" x1="10" y1="108" x2="190" y2="108"/>';
+      return s;
+  });
   /* Gaz : seringue, piston, molécules et vitesses. */
   add("gas", function () {
       var s = "";
