@@ -1,0 +1,660 @@
+<!doctype html>
+<!-- Longueur d'onde et retard (1re spécialité) : activité guidée, d'après « Act4 - Longueur d'onde » et le chapitre Th4 « Ondes mécaniques ».
+     Socle Simulabo : voir docs/socle.md. Parcours APP · ANA · RÉA · VAL · COM. -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Longueur d’onde et retard · Simulabo PhCh</title>
+<meta name="description" content="Activité de Première spécialité : retard d'une salve d'ultrasons, longueur d'onde sur une cuve à ondes et avec deux récepteurs, relation entre λ, T et v.">
+<link rel="stylesheet" href="../shared/simulabo.css">
+<style>
+#sim, #sim > *, .stack { min-width: 0; }
+#sim { width: 100%; }
+.stack { display: flex; flex-direction: column; gap: 16px; }
+.tabs { flex-wrap: wrap; overflow-x: visible; }
+.tab { flex: 1 1 auto; }
+.compline { display: flex; flex-wrap: wrap; gap: 6px; }
+.stmt { font-size: 16px; line-height: 1.65; max-width: 76ch; }
+.card p, .card li { max-width: 76ch; }
+.card ol, .card ul { margin: 0; padding-left: 22px; display: grid; gap: 6px; }
+fieldset.q { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; min-width: 0; }
+fieldset.q legend { font-weight: 600; font-size: 16px; padding: 0; margin-bottom: 8px; line-height: 1.5; }
+.opt { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); cursor: pointer; line-height: 1.4; }
+.opt input { width: 20px; height: 20px; accent-color: var(--accent); flex: none; margin: 0; }
+.opt:has(input:checked) { border-color: var(--accent); background: var(--info-bg); }
+.nums { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: flex-end; }
+.nums label { display: grid; gap: 4px; font-weight: 600; font-size: 14px; }
+.nums span.in { display: flex; align-items: center; gap: 6px; font-weight: 400; color: var(--muted); }
+.nums input { width: 8.5em; min-height: 44px; font: 600 17px var(--font-data); padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+textarea { width: 100%; min-height: 84px; font: 400 15px/1.5 var(--font-body); padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); resize: vertical; }
+label.fld { display: grid; gap: 6px; font-weight: 600; }
+.chk { display: flex; gap: 10px; align-items: flex-start; min-height: 44px; }
+.chk input { width: 22px; height: 22px; accent-color: var(--accent); flex: none; margin-top: 1px; }
+.cv canvas.grab { cursor: ew-resize; touch-action: pan-y; }
+.ctl { padding: 12px 14px 14px; border-top: 1px solid var(--line); display: grid; gap: 14px; }
+.ctlgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px 22px; align-items: end; }
+.fb[hidden] { display: none; }
+.recap { border-left: 3px solid var(--accent); padding: 4px 0 4px 12px; }
+.formula { font: 500 16px/1.7 var(--font-data); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; overflow-x: auto; }
+#print-zone { display: none; }
+@media print {
+  body.printing > *:not(#print-zone) { display: none !important; }
+  body.printing #print-zone { display: block !important; color: #000; }
+  #print-zone pre { white-space: pre-wrap; font: 13px/1.5 var(--font-body); }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#sim">Aller à l’activité</a>
+<div class="wrap">
+  <p class="crumb"><a href="../index.html">← Catalogue des simulations</a></p>
+  <header>
+    <p class="kicker" data-theme="ondes">Ondes et signaux · Première spécialité</p>
+    <h1>Longueur d’onde et retard</h1>
+    <p class="sub">Une onde met un certain temps pour aller d’un point à un autre. Quand elle est périodique, elle se répète aussi dans l’espace. Relie ces deux idées sur une cuve à ondes puis avec des ultrasons.</p>
+  </header>
+  <noscript><p>Cette activité a besoin de JavaScript.</p></noscript>
+
+  <main id="sim" class="wrap" style="gap:16px">
+    <div class="tabs" id="steps" role="group" aria-label="Choisir une étape">
+      <button class="tab" data-mode="1" type="button">1 · S’approprier</button>
+      <button class="tab" data-mode="2" type="button">2 · Retard</button>
+      <button class="tab" data-mode="3" type="button">3 · Voir λ</button>
+      <button class="tab" data-mode="4" type="button">4 · Mesurer λ</button>
+      <button class="tab" data-mode="5" type="button">5 · Conclure</button>
+    </div>
+    <div id="bruit-hote"></div>
+
+    <!-- ============ 1 ============ -->
+    <section class="stack" id="s1">
+      <div class="card">
+        <div class="compline"><span class="comp" data-comp="app"><abbr title="S’approprier">APP</abbr> · Questionner</span></div>
+        <h2>Des ondes « courtes » ?</h2>
+        <p class="stmt">Le 18 juin 1940, le général de Gaulle lance son appel depuis la BBC, à Londres. En mars 2022, la BBC relance des émissions en <b>ondes courtes</b> vers l’Ukraine et une partie de la Russie, sur les fréquences 15 735 kHz et 5 875 kHz.</p>
+        <p class="stmt">Les ondes radio sont des ondes <b>électromagnétiques</b> : elles n’ont pas besoin de milieu matériel. Mais le mot « longueur d’onde » se comprend d’abord sur des ondes <b>mécaniques</b>, que l’on peut voir et mesurer. C’est ce que tu vas faire.</p>
+        <div id="t-app"></div>
+      </div>
+      <div class="card">
+        <h2>Je réactive le cours, sans regarder la fiche</h2>
+        <div id="flash" class="stack"></div>
+        <details>
+          <summary>Fiche mémo (à ouvrir après avoir répondu)</summary>
+          <ul>
+            <li>Onde mécanique progressive : propagation d’une perturbation dans un milieu matériel, avec transport d’énergie, sans transport global de matière.</li>
+            <li>Transversale : perturbation perpendiculaire à la propagation. Longitudinale : perturbation parallèle à la propagation.</li>
+            <li>Retard de B par rapport à A : τ = t<sub>B</sub> − t<sub>A</sub> = AB / v, et y<sub>B</sub>(t) = y<sub>A</sub>(t − τ).</li>
+            <li>Onde périodique : période T à une position fixée ; longueur d’onde λ à un instant fixé.</li>
+            <li>λ = v × T = v / f. La source impose f, le milieu impose v.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <!-- ============ 2 ============ -->
+    <section class="stack" id="s2" hidden>
+      <div class="card">
+        <div class="compline"><span class="comp" data-comp="rea"><abbr title="Réaliser">RÉA</abbr> · Mesurer</span></div>
+        <h2>Le retard d’une salve d’ultrasons</h2>
+        <p class="stmt">Un émetteur E envoie une courte <b>salve</b> d’ultrasons. Deux récepteurs R<sub>1</sub> et R<sub>2</sub>, alignés avec E, la reçoivent l’un après l’autre.</p>
+        <ol>
+          <li>Choisis une distance d = R<sub>1</sub>R<sub>2</sub>.</li>
+          <li>Place le pointeur au <b>début</b> de la salve de la voie 1, note t<sub>A</sub>. Fais de même sur la voie 2 pour t<sub>B</sub>.</li>
+          <li>Calcule le retard τ et la célérité v. Recommence avec une autre distance.</li>
+        </ol>
+      </div>
+      <section class="stage" aria-label="Oscilloscope, mode salves">
+        <div class="cv"><canvas id="cv-s" class="grab" role="img" aria-label="Oscilloscope à deux voies. La salve reçue par R1 apparaît en haut, celle reçue par R2 en bas, plus tard. Un pointeur vertical se règle au doigt, à la souris, avec le curseur ou les boutons placés sous l’écran."></canvas></div>
+        <div class="ctl">
+          <div class="ctlgrid"><div id="sl-d"></div><div id="sl-p"></div></div>
+          <div class="row">
+            <button type="button" data-nudge="-10">−10 µs</button><button type="button" data-nudge="-1">−1 µs</button>
+            <button type="button" data-nudge="1">+1 µs</button><button type="button" data-nudge="10">+10 µs</button>
+            <button type="button" class="primary" id="b-tA">Noter tA</button><button type="button" class="primary" id="b-tB">Noter tB</button>
+          </div>
+          <div class="readouts" id="lcd-s"></div>
+        </div>
+      </section>
+      <div class="card">
+        <div class="compline"><span class="comp" data-comp="rea"><abbr title="Réaliser">RÉA</abbr> · Calculer</span></div>
+        <div id="f-tau"></div>
+      </div>
+      <div id="tab-s"></div>
+      <div class="card">
+        <div class="compline"><span class="comp" data-comp="val"><abbr title="Valider">VAL</abbr> · Interpréter</span></div>
+        <div id="q-dist"></div>
+      </div>
+    </section>
+
+    <!-- ============ 3 ============ -->
+    <section class="stack" id="s3" hidden>
+      <div class="card">
+        <h2>La cuve à ondes : voir la longueur d’onde</h2>
+        <p class="stmt">Un vibreur crée des vagues rectilignes à la surface d’une faible épaisseur d’eau. Vue de dessus, les bandes claires sont les crêtes, les bandes sombres les creux. Le <b>stroboscope</b> fige l’image.</p>
+        <div class="compline"><span class="comp" data-comp="ana"><abbr title="Analyser / Raisonner">ANA</abbr> · Prévoir</span></div>
+        <div id="q-prev3"></div>
+      </div>
+      <section class="stage" aria-label="Cuve à ondes">
+        <div class="stagebar">
+          <div class="tabs" id="freq" role="group" aria-label="Fréquence du vibreur">
+            <button class="tab" data-mode="10" type="button">10 Hz</button><button class="tab" data-mode="15" type="button">15 Hz</button>
+            <button class="tab" data-mode="20" type="button">20 Hz</button><button class="tab" data-mode="25" type="button">25 Hz</button>
+          </div>
+          <button type="button" class="primary" id="b-strobe" aria-pressed="false">Stroboscope : figer</button>
+        </div>
+        <div class="cv"><canvas id="cv-c" class="grab" role="img" aria-label="Cuve à ondes vue de dessus, largeur 20 centimètres. Des bandes claires et sombres verticales avancent vers la droite. Deux repères verticaux A et B se déplacent au doigt, à la souris ou avec les curseurs placés dessous."></canvas></div>
+        <div class="ctl">
+          <div class="ctlgrid"><div id="sl-a"></div><div id="sl-b"></div></div>
+          <div class="readouts" id="lcd-c"></div>
+          <p class="help">L’animation est ralentie 10 fois.</p>
+        </div>
+      </section>
+      <div class="card">
+        <div class="compline"><span class="comp" data-comp="rea"><abbr title="Réaliser">RÉA</abbr> · Mesurer, calculer</span></div>
+        <p>Fige l’image, place A et B sur deux crêtes <b>éloignées</b>, compte les longueurs d’onde entre les deux. Fais la mesure pour <b>deux fréquences</b>.</p>
+        <div id="f-cuve"></div>
+      </div>
+      <div id="tab-c"></div>
+      <div class="card">
+        <div class="compline"><span class="comp" data-comp="val"><abbr title="Valider">VAL</abbr> · Relire ma prévision</span></div>
+        <p class="recap" id="recap3" aria-live="polite"></p>
+        <div id="t-val3"></div>
+      </div>
+
+      <div class="card">
+        <h2>Deux périodicités à ne pas confondre</h2>
+        <p class="stmt">M<sub>1</sub> et M<sub>2</sub> sont deux points de la surface. Le graphe A est une « photo » de la surface. Le graphe B suit la hauteur de M<sub>1</sub> (trait plein) et de M<sub>2</sub> (tirets) au cours du temps.</p>
+      </div>
+      <section class="stage" aria-label="Graphes spatial et temporel">
+        <div class="cv"><canvas id="cv-x" role="img" aria-label="Graphe A : élévation y de la surface en fonction de la position x en centimètres, à un instant donné. Les points M1 et M2 sont repérés."></canvas></div>
+        <div class="cv"><canvas id="cv-t" role="img" aria-label="Graphe B : élévation y des points M1 (trait plein) et M2 (tirets) en fonction du temps en millisecondes."></canvas></div>
+        <div class="ctl"><div id="sl-m"></div></div>
+      </section>
+      <div class="card">
+        <div class="compline"><span class="comp" data-comp="rea"><abbr title="Réaliser">RÉA</abbr> · Lire un graphe</span></div>
+        <div id="f-graph"></div>
+        <div class="compline"><span class="comp" data-comp="val"><abbr title="Valider">VAL</abbr> · Relier retard et longueur d’onde</span></div>
+        <div id="q-lien"></div>
+      </div>
+    </section>
+
+    <!-- ============ 4 ============ -->
+    <section class="stack" id="s4" hidden>
+      <div class="card">
+        <h2>Les ultrasons : mesurer λ avec précision</h2>
+        <p class="stmt">L’émetteur fonctionne maintenant en <b>continu</b> à f = 40,0 kHz. R<sub>1</sub> ne bouge plus. Tu déplaces R<sub>2</sub> le long de la règle et tu observes les deux signaux.</p>
+        <div class="compline"><span class="comp" data-comp="ana"><abbr title="Analyser / Raisonner">ANA</abbr> · Prévoir</span></div>
+        <div id="f-prev4"></div>
+        <div class="compline"><span class="comp" data-comp="ana"><abbr title="Analyser / Raisonner">ANA</abbr> · Choisir un protocole</span></div>
+        <div id="q-proto"></div>
+      </div>
+      <section class="stage" aria-label="Banc d’ultrasons et oscilloscope, mode continu">
+        <div class="cv"><canvas id="cv-b" class="grab" role="img" aria-label="Règle graduée avec l’émetteur E à gauche, le récepteur R1 fixe et le récepteur R2 mobile."></canvas></div>
+        <div class="cv"><canvas id="cv-u" role="img" aria-label="Oscilloscope à deux voies : signaux sinusoïdaux reçus par R1 et R2. Leur décalage change quand R2 se déplace."></canvas></div>
+        <div class="ctl">
+          <div class="ctlgrid"><div id="sl-x"></div>
+            <label class="chk"><input type="checkbox" id="superp"> Superposer les deux voies</label></div>
+          <div class="row">
+            <button type="button" data-x="-1">−1 mm</button><button type="button" data-x="-0.1">−0,1 mm</button>
+            <button type="button" data-x="0.1">+0,1 mm</button><button type="button" data-x="1">+1 mm</button>
+            <button type="button" class="primary" id="b-note">Noter cette position (signaux en phase)</button>
+            <button type="button" id="b-eff">Effacer les positions</button>
+          </div>
+          <div class="readouts" id="lcd-u"></div>
+          <p class="help" id="notes" aria-live="polite">Aucune position notée.</p>
+        </div>
+      </section>
+      <div class="card">
+        <div class="compline"><span class="comp" data-comp="rea"><abbr title="Réaliser">RÉA</abbr> · Calculer</span></div>
+        <p>n est le nombre de longueurs d’onde entre la première et la dernière position notées, D la distance entre ces deux positions. On estime que D est connue avec une demi-étendue a = 0,5 mm (repérage de la superposition).</p>
+        <div class="formula">u(D) = a / √3 &nbsp;;&nbsp; λ = D / n &nbsp;;&nbsp; u(λ) = u(D) / n</div>
+        <div id="f-lambda"></div>
+        <div id="f-v"></div>
+      </div>
+      <div class="card">
+        <div class="compline"><span class="comp" data-comp="val"><abbr title="Valider">VAL</abbr> · Comparer deux méthodes</span></div>
+        <div class="readouts" id="lcd-th"></div>
+        <p>La valeur de référence dans l’air est v = 331,5 + 0,607 × θ (θ en °C, v en m·s⁻¹).</p>
+        <div id="f-ref"></div>
+        <p class="recap" id="recap4" aria-live="polite"></p>
+        <div id="t-val4"></div>
+      </div>
+    </section>
+
+    <!-- ============ 5 ============ -->
+    <section class="stack" id="s5" hidden>
+      <div class="card">
+        <div class="compline"><span class="comp" data-comp="ana"><abbr title="Analyser / Raisonner">ANA</abbr> · Transférer</span></div>
+        <h2>Changer de milieu</h2>
+        <p>Le même émetteur à 40,0 kHz est maintenant plongé dans l’eau (v = 1 500 m·s⁻¹).</p>
+        <div id="q-eau"></div>
+        <div id="f-eau"></div>
+      </div>
+      <div class="card">
+        <div class="compline"><span class="comp" data-comp="rea"><abbr title="Réaliser">RÉA</abbr> · Calculer</span></div>
+        <h2>Deux applications</h2>
+        <div id="f-sonar"></div>
+        <div id="f-bbc"></div>
+      </div>
+      <div class="card">
+        <div class="compline"><span class="comp" data-comp="com"><abbr title="Communiquer">COM</abbr> · Rédiger le compte rendu</span></div>
+        <h2>Mon compte rendu</h2>
+        <div id="t-com" class="stack"></div>
+        <div class="row">
+          <button type="button" class="primary" id="b-copie">Copier mon carnet</button>
+          <button type="button" id="b-print">Imprimer / PDF</button>
+          <button type="button" id="b-reset">Recommencer</button>
+        </div>
+        <p class="status" id="com-st" aria-live="polite"></p>
+        <textarea id="secours" readonly hidden aria-label="Carnet à sélectionner et copier"></textarea>
+        <p class="help">Rien n’est enregistré ni envoyé : copie ou imprime ton carnet avant de fermer la page.</p>
+      </div>
+      <div class="card">
+        <h2>Je réussis si…</h2>
+        <label class="chk"><input type="checkbox"> Je mesure un retard et j’en déduis une célérité.</label>
+        <label class="chk"><input type="checkbox"> Je distingue la période T de la longueur d’onde λ, et je sais sur quel graphe lire chacune.</label>
+        <label class="chk"><input type="checkbox"> J’explique pourquoi deux points distants de λ vibrent en phase (retard égal à T).</label>
+        <label class="chk"><input type="checkbox"> Je mesure λ sur plusieurs longueurs d’onde et j’écris le résultat avec son incertitude-type.</label>
+      </div>
+    </section>
+
+    <details>
+      <summary>Hypothèses simplificatrices du modèle et lien avec le programme</summary>
+      <ul>
+        <li>Cuve à ondes : on néglige l’amortissement et on suppose la même célérité à toutes les fréquences (en réalité, elle varie un peu).</li>
+        <li>Ultrasons : on néglige les réflexions parasites et le retard de l’électronique.</li>
+        <li>Programme de Première spécialité, « Ondes mécaniques » (BO spécial n° 1 du 22 janvier 2019) : célérité et retard, périodicités spatiale et temporelle, relation entre période, longueur d’onde et célérité, mesure de T, λ et v.</li>
+      </ul>
+    </details>
+  </main>
+  <footer class="sim-footer"><span>Simulabo PhCh · activité libre d’accès, fonctionne hors ligne.</span><a href="../index.html">Retour au catalogue</a></footer>
+</div>
+<div id="print-zone" aria-hidden="true"></div>
+
+<script src="../shared/bruit.js"></script>
+<script src="../shared/simulabo.js"></script>
+<script>
+(function () {
+"use strict";
+var S = Simulabo, fmt = S.fmt, num = S.parseNum;
+function $(s) { return document.querySelector(s); }
+function $$(s) { return Array.prototype.slice.call(document.querySelectorAll(s)); }
+function el(tag, attrs, txt) { var e = document.createElement(tag); for (var k in attrs || {}) e.setAttribute(k, attrs[k]); if (txt != null) e.textContent = txt; return e; }
+function rnd(a, b) { return a + Math.random() * (b - a); }
+
+/* ---------- Valeurs de la séance (changent à chaque ouverture) ---------- */
+var THETA = Math.round(rnd(18, 24) * 10) / 10;
+var V_AIR = 331.5 + 0.607 * THETA;          // m/s
+var F_US = 40000, T_US = 25;                // Hz, µs
+var LAM_US = V_AIR / F_US * 1000;           // mm
+var V_CUVE = Math.round(rnd(0.20, 0.26) * 1000) / 1000; // m/s
+var X1 = 100;                               // position de R1 (mm depuis E)
+var ECHO = Math.round(rnd(6, 12) * 10) / 10; // ms
+var st = { d: 20, ptr: 200, tA: null, tB: null, f: 10, tsim: 0, frozen: S.reducedMotion, A: 3, B: 9, m: 0.6, x2: Math.round((X1 + LAM_US * (3 + rnd(0.25, 0.75))) * 10) / 10, notes: [], vSalves: null, lamUS: null, uLam: null, vLam: null, prevD: null, prev3: null, cuve: [] };
+function lamCuve() { return V_CUVE / st.f * 100; } // cm
+
+/* ---------- Trace de l'élève ---------- */
+var trace = {}, order = [];
+function note(key, label, value) { if (!(key in trace)) order.push(key); trace[key] = { l: label, v: value }; }
+
+/* ---------- Composants de question ---------- */
+var uid = 0;
+function feedback(box, tone, msg) { box.hidden = false; box.setAttribute("data-tone", tone); box.textContent = msg; }
+function mcq(host, key, q, opts, o) {
+  o = o || {}; host = $(host); uid++;
+  var fs = el("fieldset", { "class": "q" }); fs.appendChild(el("legend", null, q));
+  opts = opts.slice(); for (var k = opts.length - 1; k > 0; k--) { var j = Math.floor(Math.random() * (k + 1)), tmp = opts[k]; opts[k] = opts[j]; opts[j] = tmp; }
+  opts.forEach(function (op, i) {
+    var lab = el("label", { "class": "opt" }), r = el("input", { type: "radio", name: "q" + uid, value: i });
+    lab.appendChild(r); lab.appendChild(el("span", null, op[0])); fs.appendChild(lab);
+  });
+  var why = null;
+  if (o.why) { var l = el("label", { "class": "fld" }, "parce que…"); why = el("textarea"); l.appendChild(why); fs.appendChild(l); }
+  var b = el("button", { type: "button" }, o.prevision ? "Enregistrer ma prévision" : "Vérifier");
+  var fb = el("div", { "class": "fb", "aria-live": "polite" }); fb.hidden = true;
+  var row = el("div", { "class": "row" }); row.appendChild(b); fs.appendChild(row); fs.appendChild(fb); host.appendChild(fs);
+  b.addEventListener("click", function () {
+    var c = fs.querySelector("input[type=radio]:checked");
+    if (!c) return feedback(fb, "warn", "Choisis une réponse.");
+    var op = opts[+c.value], ans = op[0] + (why && why.value.trim() ? ", parce que " + why.value.trim() : "");
+    note(key, q, ans);
+    if (o.prevision) {
+      feedback(fb, "warn", "Prévision enregistrée. Confronte-la maintenant à tes mesures.");
+      fs.querySelectorAll("input,textarea,button").forEach(function (x) { x.disabled = true; });
+    } else feedback(fb, op[1] ? "ok" : "bad", (op[1] ? "Réponse correcte. " : "À revoir. ") + op[2]);
+    if (o.then) o.then(op[0]);
+  });
+}
+function form(host, q, fields, check, button) {
+  host = $(host); var wrap = el("div", { "class": "stack" });
+  if (q) wrap.appendChild(el("p", { "class": "stmt" }, q));
+  var row = el("div", { "class": "nums" }), inputs = {};
+  fields.forEach(function (f) {
+    var lab = el("label", null, f[1]), span = el("span", { "class": "in" }), i = el("input", { type: "text", inputmode: "decimal", autocomplete: "off" });
+    inputs[f[0]] = i; span.appendChild(i); if (f[2]) span.appendChild(el("span", null, f[2])); lab.appendChild(span); row.appendChild(lab);
+  });
+  var b = el("button", { type: "button" }, button || "Vérifier"), fb = el("div", { "class": "fb", "aria-live": "polite" }); fb.hidden = true;
+  row.appendChild(b); wrap.appendChild(row); wrap.appendChild(fb); host.appendChild(wrap);
+  b.addEventListener("click", function () {
+    var v = {}, bad = false;
+    fields.forEach(function (f) { v[f[0]] = num(inputs[f[0]].value); if (!isFinite(v[f[0]])) bad = true; });
+    if (bad) return feedback(fb, "warn", "Remplis chaque case avec un nombre (virgule ou point).");
+    var r = check(v); feedback(fb, r[0], r[1]);
+  });
+}
+function txt(host, key, label, placeholder) {
+  var l = el("label", { "class": "fld" }, label), t = el("textarea", { placeholder: placeholder || "" });
+  t.addEventListener("input", function () { note(key, label, t.value.trim()); });
+  l.appendChild(t); $(host).appendChild(l);
+}
+function near(a, b, rel) { return Math.abs(a - b) <= rel * Math.abs(b); }
+
+/* ---------- Canvas adaptés à la largeur de l'écran ---------- */
+var canvases = [];
+function cv(sel, hf, draw) {
+  var c = $(sel), ctx = c.getContext("2d");
+  var o = { el: c, W: 0, H: 0, redraw: function () {
+    var W = c.parentNode.clientWidth; if (!W) return;
+    var H = hf(W), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (o.W !== W || o.H !== H) { o.W = W; o.H = H; c.width = W * dpr; c.height = H * dpr; c.style.height = H + "px"; }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); draw(ctx, W, H);
+  } };
+  canvases.push(o); return o;
+}
+function redrawAll() { canvases.forEach(function (c) { c.redraw(); }); }
+function drag(c, fn) {
+  var on = false;
+  function pos(e) { var r = c.el.getBoundingClientRect(); return (e.clientX - r.left); }
+  c.el.addEventListener("pointerdown", function (e) { on = true; c.el.setPointerCapture(e.pointerId); fn(pos(e), true); });
+  c.el.addEventListener("pointermove", function (e) { if (on) fn(pos(e), false); });
+  ["pointerup", "pointercancel"].forEach(function (n) { c.el.addEventListener(n, function () { on = false; }); });
+}
+function text(ctx, s, x, y, col, align, size) { ctx.fillStyle = col; ctx.font = (size || 12) + "px 'IBM Plex Mono', monospace"; ctx.textAlign = align || "left"; ctx.fillText(s, x, y); }
+function line(ctx, x1, y1, x2, y2, col, w, dash) { ctx.strokeStyle = col; ctx.lineWidth = w || 1; ctx.setLineDash(dash || []); ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.setLineDash([]); }
+function curve(ctx, W, fy, col, w, dash) { ctx.strokeStyle = col; ctx.lineWidth = w || 2; ctx.setLineDash(dash || []); ctx.beginPath(); for (var p = 0; p <= W; p += 1) { var y = fy(p); if (p) ctx.lineTo(p, y); else ctx.moveTo(p, y); } ctx.stroke(); ctx.setLineDash([]); }
+var CH1 = "#6BB4E8", CH2 = "#FFC24A";
+
+/* =================== Étape 1 =================== */
+txt("#t-app", "app", "Avec mes mots : quelle question veut-on résoudre, et de quelles grandeurs la « longueur » d’une onde peut-elle dépendre ?", "Je cherche à savoir… Je pense que cela dépend de…");
+mcq("#flash", "r1", "Une onde mécanique progressive transporte…", [
+  ["de la matière et de l’énergie", false, "Chaque point du milieu revient à sa position d’équilibre : la matière n’est pas transportée."],
+  ["de l’énergie, sans transport global de matière", true, "La perturbation se transmet de proche en proche."],
+  ["de la matière seulement", false, "Une vague fait monter et descendre un bouchon, elle ne l’emporte pas au loin."]]);
+mcq("#flash", "r2", "Le son qui se propage dans l’air est une onde…", [
+  ["transversale", false, "Les couches d’air se compriment et se dilatent dans la direction de propagation."],
+  ["longitudinale", true, "La perturbation est parallèle à la direction de propagation."]]);
+mcq("#flash", "r3", "Un point B est atteint après un point A, avec un retard τ. Quelle relation décrit son mouvement ?", [
+  ["yB(t) = yA(t + τ)", false, "B serait en avance : il ferait à l’instant t ce que A fera plus tard."],
+  ["yB(t) = yA(t − τ)", true, "B fait à l’instant t ce que A faisait à l’instant t − τ."],
+  ["yB(t) = yA(t) − τ", false, "τ est une durée : on la retire au temps, pas à l’élévation."]]);
+mcq("#flash", "r4", "La longueur d’onde λ se lit sur…", [
+  ["un graphe de l’élévation en fonction du temps", false, "Ce graphe donne la période T."],
+  ["un graphe de l’élévation en fonction de la position", true, "C’est la période spatiale, lue sur une « photo » du milieu."]]);
+mcq("#flash", "r5", "Une onde sonore passe de l’air à l’eau. Quelle grandeur ne change pas ?", [
+  ["la célérité v", false, "La célérité dépend du milieu."],
+  ["la longueur d’onde λ", false, "λ = v / f : elle change avec v."],
+  ["la fréquence f", true, "Elle est imposée par la source."]]);
+
+/* =================== Étape 2 =================== */
+var slD = S.slider("#sl-d", { label: "Distance d = R₁R₂", unit: "cm", min: 10, max: 30, step: 1, value: st.d, digits: 0, onInput: function (v) { st.d = v; st.tA = st.tB = null; lcdS(); scS.redraw(); } });
+var slP = S.slider("#sl-p", { label: "Pointeur", unit: "µs", min: 0, max: 1600, step: 1, value: st.ptr, digits: 0, onInput: function (v) { st.ptr = v; lcdS(); scS.redraw(); } });
+var lp = S.readout("#lcd-s", { label: "Pointeur", unit: "µs", digits: 0 }), la = S.readout("#lcd-s", { label: "tA (voie 1)", unit: "µs", digits: 0 }), lb = S.readout("#lcd-s", { label: "tB (voie 2)", unit: "µs", digits: 0 });
+function lcdS() { lp.set(st.ptr); la.set(st.tA == null ? "–" : st.tA); lb.set(st.tB == null ? "–" : st.tB); }
+function burst(t, xmm, key) {
+  var u = t - xmm / 1000 / V_AIR * 1e6, y = 0;
+  if (u > 0 && u < 200) y = Math.min(1, u / 30) * Math.min(1, (200 - u) / 60) * Math.sin(2 * Math.PI * u / T_US);
+  return Bruit.appliquer(y, 3, key);
+}
+var scS = cv("#cv-s", function () { return 250; }, function (ctx, W, H) {
+  ctx.fillStyle = "#0F1A21"; ctx.fillRect(0, 0, W, H);
+  for (var t = 0; t <= 1600; t += 200) { var x = t / 1600 * W; line(ctx, x, 0, x, H - 18, "#2A3D49"); if (t < 1600 && (W > 520 || t % 400 === 0)) text(ctx, t + (t ? "" : " µs"), x + 3, H - 5, "#8FA3AF"); }
+  [[X1, 62, CH1, "Voie 1 · R1", 0], [X1 + st.d * 10, 172, CH2, "Voie 2 · R2", 5000]].forEach(function (c) {
+    line(ctx, 0, c[1], W, c[1], "#2A3D49");
+    ctx.strokeStyle = c[2]; ctx.lineWidth = 1.2; ctx.beginPath();
+    var N = W * 4;
+    for (var i = 0; i <= N; i++) { var y = c[1] - 42 * burst(i / N * 1600, c[0], c[4] + i); if (i) ctx.lineTo(i / 4, y); else ctx.moveTo(0, y); }
+    ctx.stroke(); text(ctx, c[3], 6, c[1] - 46, c[2]);
+  });
+  var px = st.ptr / 1600 * W; line(ctx, px, 0, px, H - 18, "#E58CFF", 1.5, [5, 3]);
+});
+drag(scS, function (x) { slP.set(Math.round(Math.max(0, Math.min(1, x / scS.W)) * 1600)); });
+$$("[data-nudge]").forEach(function (b) { b.addEventListener("click", function () { slP.set(st.ptr + +b.getAttribute("data-nudge")); }); });
+$("#b-tA").addEventListener("click", function () { st.tA = st.ptr; lcdS(); });
+$("#b-tB").addEventListener("click", function () { st.tB = st.ptr; lcdS(); });
+var tabS = S.measureTable("#tab-s", { caption: "Retard et célérité", columns: [{ key: "d", label: "d", unit: "cm", digits: 0 }, { key: "tau", label: "τ", unit: "µs", digits: 0 }, { key: "v", label: "v", unit: "m/s", digits: 0 }], filename: "retard" });
+var rowsS = [];
+form("#f-tau", "Calcule le retard de R₂ sur R₁, puis la célérité des ultrasons.", [["tau", "Retard τ", "µs"], ["v", "Célérité v", "m·s⁻¹"]], function (a) {
+  var tau = st.d / 100 / V_AIR * 1e6;
+  if (st.tA == null || st.tB == null) return ["warn", "Note d’abord tA et tB sur l’oscilloscope."];
+  if (!near(a.tau, st.tB - st.tA, 0.02)) return ["bad", "τ est la différence tB − tA entre les deux dates notées."];
+  if (!(Math.abs(a.tau - tau) <= Math.max(15, 0.03 * tau))) return ["bad", "Tes dates semblent mal repérées : place le pointeur là où la salve commence, sur chaque voie."];
+  var v = st.d / 100 / (a.tau * 1e-6);
+  if (!near(a.v, v, 0.012)) return ["bad", "Utilise v = d / τ avec d en mètres et τ en secondes (1 µs = 10⁻⁶ s)."];
+  rowsS.push({ d: st.d, tau: a.tau, v: a.v }); tabS.add(rowsS[rowsS.length - 1]);
+  st.vSalves = rowsS.reduce(function (s, r) { return s + r.v; }, 0) / rowsS.length;
+  note("salves", "Retard (salves)", rowsS.map(function (r) { return "d = " + r.d + " cm ; τ = " + fmt(r.tau, 0) + " µs ; v = " + fmt(r.v, 0) + " m/s"; }).join(" | "));
+  recap();
+  return ["ok", "Mesure cohérente, ajoutée au tableau." + (rowsS.length < 2 ? " Recommence avec une autre distance." : "")];
+});
+mcq("#q-dist", "dist", "D’après tes mesures, quand la distance d augmente dans le même milieu…", [
+  ["τ augmente et v augmente", false, "Compare les valeurs de v d’une ligne à l’autre : elles restent voisines."],
+  ["τ augmente proportionnellement à d et v reste la même", true, "La célérité est une propriété du milieu ; les petits écarts viennent de la lecture."],
+  ["τ reste le même car v augmente", false, "Regarde la voie 2 : la salve arrive de plus en plus tard."]]);
+
+/* =================== Étape 3 =================== */
+mcq("#q-prev3", "prev3", "Le vibreur passe de 10 Hz à 20 Hz, sans changer l’eau. La distance entre deux crêtes voisines va…", [
+  ["être multipliée par 2", false], ["être divisée par 2", true], ["rester la même", false]], { prevision: true, why: true, then: function (a) { st.prev3 = a; recap(); } });
+var scC = cv("#cv-c", function (W) { return Math.round(Math.min(300, Math.max(190, W * 0.4))); }, function (ctx, W, H) {
+  var lam = lamCuve();
+  for (var p = 0; p < W; p += 1) {
+    var x = p / W * 20, c = 0.5 + 0.5 * Math.cos(2 * Math.PI * (x / lam - st.f * st.tsim));
+    ctx.fillStyle = "rgb(" + Math.round(14 + c * 150) + "," + Math.round(52 + c * 172) + "," + Math.round(78 + c * 165) + ")";
+    ctx.fillRect(p, 0, 1.6, H - 26);
+  }
+  ctx.fillStyle = "#3b4650"; ctx.fillRect(0, 0, 5, H - 26);
+  for (var g = 0; g <= 200; g++) { var gx = g / 200 * W; if (W > 520 || g % 2 === 0) line(ctx, gx, H - 26, gx, H - (g % 10 === 0 ? 15 : 21), S.cssVar("--muted")); if (g % (W > 520 ? 20 : 50) === 0) text(ctx, g / 10 + (g === 200 ? " cm" : ""), gx, H - 3, S.cssVar("--muted"), g === 0 ? "left" : g === 200 ? "right" : "center"); }
+  [["A", st.A], ["B", st.B]].forEach(function (m) {
+    var mx = m[1] / 20 * W; line(ctx, mx, 0, mx, H - 26, "#000", 4); line(ctx, mx, 0, mx, H - 26, "#FFD23F", 2);
+    ctx.fillStyle = "#FFD23F"; ctx.fillRect(mx - 9, 4, 18, 18); text(ctx, m[0], mx, 18, "#000", "center", 13);
+  });
+});
+var dLcd = S.readout("#lcd-c", { label: "Distance AB", unit: "cm", digits: 2 }), fLcd = S.readout("#lcd-c", { label: "Fréquence f", unit: "Hz", digits: 0 });
+function lcdC() { dLcd.set(Math.abs(st.B - st.A)); fLcd.set(st.f); }
+var slA = S.slider("#sl-a", { label: "Repère A", unit: "cm", min: 0, max: 20, step: 0.05, value: st.A, digits: 2, onInput: function (v) { st.A = v; lcdC(); scC.redraw(); } });
+var slB = S.slider("#sl-b", { label: "Repère B", unit: "cm", min: 0, max: 20, step: 0.05, value: st.B, digits: 2, onInput: function (v) { st.B = v; lcdC(); scC.redraw(); } });
+var grabbed = null;
+drag(scC, function (x, first) {
+  var cm = Math.round(Math.max(0, Math.min(1, x / scC.W)) * 400) / 20;
+  if (first) grabbed = Math.abs(cm - st.A) < Math.abs(cm - st.B) ? slA : slB;
+  grabbed.set(cm);
+});
+var strobe = $("#b-strobe");
+function strobeUI() { strobe.textContent = st.frozen ? "Image figée : relancer" : "Stroboscope : figer"; strobe.setAttribute("aria-pressed", String(st.frozen)); }
+var loop = S.loop(function (dt) { st.tsim += dt / 10; scC.redraw(); scX.redraw(); });
+function anim() { if (!st.frozen && !$("#s3").hidden) loop.start(); else loop.stop(); }
+strobe.addEventListener("click", function () { st.frozen = !st.frozen; strobeUI(); anim(); });
+var tabC = S.measureTable("#tab-c", { caption: "Cuve à ondes", columns: [{ key: "f", label: "f", unit: "Hz", digits: 0 }, { key: "n", label: "n", digits: 0 }, { key: "D", label: "AB", unit: "cm", digits: 2 }, { key: "lam", label: "λ", unit: "cm", digits: 2 }, { key: "v", label: "v", unit: "m/s", digits: 3 }], filename: "cuve" });
+form("#f-cuve", "", [["n", "Nombre n de λ entre A et B", ""], ["lam", "Longueur d’onde λ", "cm"], ["v", "Célérité v", "m·s⁻¹"]], function (a) {
+  var lam = lamCuve(), D = Math.abs(st.B - st.A);
+  if (!st.frozen) return ["warn", "Fige d’abord l’image avec le stroboscope."];
+  if (a.n < 1 || a.n !== Math.round(a.n)) return ["warn", "n est un nombre entier d’intervalles."];
+  if (a.n > 1 && near(D / (a.n - 1), lam, 0.04) && !near(D / a.n, lam, 0.06)) return ["bad", "Tu as sans doute compté les crêtes. Entre 5 crêtes, il n’y a que 4 longueurs d’onde."];
+  if (!near(D / a.n, lam, 0.06)) return ["bad", "Vérifie que A et B sont bien au milieu de deux bandes claires, puis recompte les intervalles."];
+  if (!near(a.lam, D / a.n, 0.02)) return ["bad", "λ = AB / n."];
+  if (!near(a.v, a.lam / 100 * st.f, 0.025)) return ["bad", "v = λ × f, avec λ en mètres."];
+  var r = { f: st.f, n: a.n, D: D, lam: a.lam, v: a.v }; st.cuve.push(r); tabC.add(r);
+  note("cuve", "Cuve à ondes", st.cuve.map(function (r) { return "f = " + r.f + " Hz ; λ = " + fmt(r.lam, 2) + " cm (n = " + r.n + ") ; v = " + fmt(r.v, 3) + " m/s"; }).join(" | "));
+  recap();
+  return ["ok", "Mesure ajoutée au tableau." + (a.n < 3 ? " Avec un n plus grand, la mesure serait plus précise." : "")];
+});
+txt("#t-val3", "val3", "Mes mesures sont-elles en accord avec ma prévision ? Qu’est-ce qui reste constant, et pourquoi ?", "Quand f augmente, λ… alors que v…");
+/* Graphes */
+var X_M1 = 3;
+function axes(ctx, W, H, title, xmax, step, unit) {
+  line(ctx, 0, H / 2, W, H / 2, S.cssVar("--muted"));
+  for (var v = 0; v <= xmax + 1e-9; v += step) { var x = v / xmax * W; line(ctx, x, 22, x, H - 18, S.cssVar("--line")); if (v < xmax * 0.9) text(ctx, fmt(v, 0), x + 2, H - 4, S.cssVar("--muted")); }
+  text(ctx, title, 6, 14, S.cssVar("--ink"), "left", 12); text(ctx, unit, W - 4, H - 4, S.cssVar("--muted"), "right");
+}
+var scX = cv("#cv-x", function () { return 170; }, function (ctx, W, H) {
+  var lam = lamCuve(), col = S.cssVar("--c-position");
+  function y(cm) { return H / 2 - 48 * Math.cos(2 * Math.PI * (cm / lam - st.f * st.tsim)); }
+  axes(ctx, W, H, "Graphe A : y en fonction de x", 12, W > 520 ? 1 : 2, "x (cm)");
+  curve(ctx, W, function (p) { return y(p / W * 12); }, col, 2);
+  [["M1", X_M1, col], ["M2", X_M1 + st.m, S.cssVar("--c-energie")]].forEach(function (m) {
+    var x = m[1] / 12 * W; ctx.fillStyle = m[2]; ctx.beginPath(); ctx.arc(x, y(m[1]), 6, 0, 7); ctx.fill(); text(ctx, m[0], x, m[0] === "M1" ? 32 : H - 22, m[2], "center", 13);
+  });
+});
+var scT = cv("#cv-t", function () { return 180; }, function (ctx, W, H) {
+  var lam = lamCuve();
+  function y(x) { return function (p) { return H / 2 - 52 * Math.cos(2 * Math.PI * (x / lam - st.f * p / W * 0.3)); }; }
+  axes(ctx, W, H, "Graphe B : y en fonction de t", 300, W > 520 ? 20 : 50, "t (ms)");
+  curve(ctx, W, y(X_M1), S.cssVar("--c-position"), 3);
+  curve(ctx, W, y(X_M1 + st.m), S.cssVar("--c-energie"), 2.5, [7, 5]);
+});
+S.tabs("#freq", function (v) { st.f = +v; lcdC(); scC.redraw(); scX.redraw(); scT.redraw(); }, "10");
+S.slider("#sl-m", { label: "Distance M₁M₂", unit: "cm", min: 0, max: 5, step: 0.02, value: st.m, digits: 2, onInput: function (v) { st.m = v; scX.redraw(); scT.redraw(); } });
+form("#f-graph", "Lis la période T. Puis trouve la plus petite distance M₁M₂ non nulle pour laquelle les deux courbes du graphe B se superposent.", [["T", "Période T", "ms"], ["d", "Plus petite distance M₁M₂", "cm"]], function (a) {
+  var T = 1000 / st.f, lam = lamCuve();
+  if (!near(a.T, T, 0.05)) return ["bad", "T se lit sur le graphe B : c’est la durée d’un motif. Mesure plusieurs motifs puis divise."];
+  if (!(Math.abs(a.d - lam) <= 0.07)) return ["bad", near(a.d, 2 * lam, 0.05) ? "Les courbes se superposent aussi ici, mais il existe une distance plus petite." : "Déplace M₂ jusqu’à ce que les tirets recouvrent exactement le trait plein."];
+  note("graph", "Lecture graphique", "f = " + st.f + " Hz ; T = " + fmt(a.T, 1) + " ms ; plus petite distance en phase = " + fmt(a.d, 2) + " cm");
+  return ["ok", "Cette plus petite distance est la longueur d’onde λ."];
+});
+mcq("#q-lien", "lien", "Quand M₁M₂ = λ, le retard de M₂ par rapport à M₁ vaut…", [
+  ["0 : les deux points bougent ensemble, l’onde arrive en même temps", false, "Ils bougent bien ensemble, mais l’onde a tout de même mis une durée pour aller de M₁ à M₂."],
+  ["une période T : M₂ reproduit M₁ avec un motif de retard", true, "Pendant une durée T, l’onde avance de λ. D’où λ = v × T."],
+  ["T / 2", false, "Avec un retard de T/2, les points seraient en opposition de phase (M₁M₂ = λ/2)."]]);
+
+/* =================== Étape 4 =================== */
+form("#f-prev4", "R₁ et R₂ reçoivent des signaux en phase. De combien faut-il reculer R₂ pour les retrouver en phase la première fois ? Aide-toi de ta célérité mesurée à l’étape 2 et de la fréquence.", [["d", "Ma prévision", "mm"]], function (a) {
+  st.prevD = a.d; note("prev4", "Prévision : recul de R2 entre deux positions en phase", fmt(a.d, 1) + " mm"); recap();
+  return ["warn", "Prévision enregistrée. Vérifie-la avec le montage."];
+}, "Enregistrer ma prévision");
+mcq("#q-proto", "proto", "Pour mesurer λ avec la plus petite incertitude, il vaut mieux…", [
+  ["mesurer une seule longueur d’onde, soigneusement", false, "L’erreur de repérage porte alors entièrement sur λ."],
+  ["mesurer la distance qui correspond à 10 longueurs d’onde, puis diviser par 10", true, "L’erreur de repérage est la même sur D, mais elle est divisée par 10 sur λ."],
+  ["augmenter la tension de l’émetteur", false, "L’amplitude ne change pas la longueur d’onde."]]);
+var scB = cv("#cv-b", function () { return 96; }, function (ctx, W, H) {
+  var ink = S.cssVar("--ink"), mu = S.cssVar("--muted"), pad = 16;
+  function X(mm) { return pad + mm / 280 * (W - 2 * pad); }
+  line(ctx, pad, 62, W - pad, 62, ink, 2);
+  for (var g = 0; g <= 280; g += 10) { line(ctx, X(g), 62, X(g), g % 50 === 0 ? 74 : 68, mu); if (g % (W > 520 ? 20 : 50) === 0) text(ctx, g / 10, X(g), 88, mu, "center", 11); }
+  text(ctx, "cm", W - 2, 88, mu, "right", 11);
+  [["E", 0, mu], ["R1", X1, S.cssVar("--c-position")], ["R2", st.x2, S.cssVar("--c-energie")]].forEach(function (r) {
+    ctx.fillStyle = r[2]; ctx.fillRect(X(r[1]) - 5, 28, 10, 30); text(ctx, r[0], X(r[1]), 20, r[2], "center", 13);
+  });
+});
+function wave(t, xmm, key) { return Bruit.appliquer(Math.sqrt(X1 / xmm) * Math.sin(2 * Math.PI * (t - xmm / 1000 / V_AIR * 1e6) / T_US), 1, key); }
+var scU = cv("#cv-u", function () { return 240; }, function (ctx, W, H) {
+  ctx.fillStyle = "#0F1A21"; ctx.fillRect(0, 0, W, H);
+  for (var t = 0; t <= 100; t += 10) { var x = t / 100 * W; line(ctx, x, 0, x, H - 18, "#2A3D49"); if (t < 100 && t % (W > 520 ? 10 : 20) === 0) text(ctx, t + (t ? "" : " µs"), x + 3, H - 5, "#8FA3AF"); }
+  var sup = $("#superp").checked;
+  [[X1, sup ? 111 : 60, CH1, "Voie 1 · R1", 0, []], [st.x2, sup ? 111 : 164, CH2, "Voie 2 · R2", 9000, sup ? [6, 4] : []]].forEach(function (c, i) {
+    line(ctx, 0, c[1], W, c[1], "#2A3D49");
+    curve(ctx, W, function (p) { return c[1] - 42 * wave(p / W * 100, c[0], c[4] + p); }, c[2], 2, c[5]);
+    text(ctx, c[3] + (sup && i ? " (tirets)" : ""), sup && i ? W - 6 : 6, sup ? 14 : c[1] - 46, c[2], sup && i ? "right" : "left");
+  });
+});
+var xLcd = S.readout("#lcd-u", { label: "Position de R₁", unit: "mm", digits: 1 }), x2Lcd = S.readout("#lcd-u", { label: "Position de R₂", unit: "mm", digits: 1 }), fuLcd = S.readout("#lcd-u", { label: "Fréquence f", unit: "kHz", digits: 1 });
+xLcd.set(X1); x2Lcd.set(st.x2); fuLcd.set(40);
+var slX = S.slider("#sl-x", { label: "Position de R₂", unit: "mm", min: 110, max: 260, step: 0.1, value: st.x2, digits: 1, onInput: function (v) { st.x2 = v; x2Lcd.set(v); scB.redraw(); scU.redraw(); } });
+drag(scB, function (x) { slX.set(Math.round(Math.max(110, Math.min(260, (x - 16) / (scB.W - 32) * 280)) * 10) / 10); });
+$$("[data-x]").forEach(function (b) { b.addEventListener("click", function () { slX.set(Math.round((st.x2 + +b.getAttribute("data-x")) * 10) / 10); }); });
+$("#superp").addEventListener("change", function () { scU.redraw(); });
+function notesUI() {
+  $("#notes").textContent = st.notes.length ? "Positions notées (" + st.notes.length + ") : " + st.notes.map(function (x) { return fmt(x, 1); }).join(" · ") + " mm" : "Aucune position notée.";
+}
+$("#b-note").addEventListener("click", function () {
+  if (st.notes.some(function (x) { return Math.abs(x - st.x2) < 1; })) { $("#notes").textContent = "Cette position est déjà notée."; return; }
+  st.notes.push(st.x2); st.notes.sort(function (a, b) { return a - b; }); notesUI();
+});
+$("#b-eff").addEventListener("click", function () { st.notes = []; notesUI(); });
+form("#f-lambda", "", [["n", "n", ""], ["D", "D", "mm"], ["lam", "λ", "mm"], ["u", "u(λ)", "mm"]], function (a) {
+  if (st.notes.length < 2) return ["warn", "Note au moins la première et la dernière position en phase."];
+  var off = st.notes.filter(function (x) { var k = (x - X1) / LAM_US; return Math.abs(k - Math.round(k)) > 0.08; });
+  if (off.length) return ["bad", "À la position " + off.map(function (x) { return fmt(x, 1); }).join(" et ") + " mm, les signaux ne sont pas en phase. Superpose les voies et ajuste R₂."];
+  var D = st.notes[st.notes.length - 1] - st.notes[0], n = Math.round(D / LAM_US);
+  if (a.n !== n) return ["bad", "Recompte n : avance R₂ en comptant chaque retour en phase, même ceux que tu n’as pas notés."];
+  if (!(Math.abs(a.D - D) <= 0.15)) return ["bad", "D est la différence entre la dernière et la première position notées."];
+  if (!near(a.lam, a.D / n, 0.01)) return ["bad", "λ = D / n."];
+  var u = 0.5 / Math.sqrt(3) / n;
+  if (!(a.u >= 0.85 * u && a.u <= 1.7 * u)) return ["bad", "u(λ) = a / (√3 × n), avec a = 0,5 mm. On arrondit par excès, avec 1 ou 2 chiffres significatifs."];
+  st.lamUS = a.lam; st.uLam = a.u; note("lam", "Ultrasons : longueur d’onde", "n = " + n + " ; D = " + fmt(a.D, 1) + " mm ; λ = (" + fmt(a.lam, 2) + " ± " + String(a.u).replace(".", ",") + ") mm"); recap();
+  return ["ok", "λ = (" + fmt(a.lam, 2) + " ± " + String(a.u).replace(".", ",") + ") mm." + (n < 10 ? " Avec n ≥ 10, l’incertitude serait plus faible." : "")];
+});
+form("#f-v", "Déduis-en la célérité des ultrasons.", [["v", "v = λ × f", "m·s⁻¹"]], function (a) {
+  if (st.lamUS == null) return ["warn", "Valide d’abord ta mesure de λ."];
+  if (!near(a.v, st.lamUS * 40, 0.006)) return ["bad", "v = λ × f, avec λ en mètres et f en hertz."];
+  st.vLam = a.v; note("vlam", "Célérité par la longueur d’onde", fmt(a.v, 1) + " m/s"); recap();
+  return ["ok", "Calcul cohérent avec ta valeur de λ."];
+});
+var thLcd = S.readout("#lcd-th", { label: "Thermomètre θ", unit: "°C", digits: 1 });
+function thermo() { thLcd.set(Math.round(Bruit.appliquer(THETA, THETA, 77) * 10) / 10); }
+form("#f-ref", "", [["v", "Valeur de référence", "m·s⁻¹"]], function (a) {
+  if (!near(a.v, V_AIR, 0.004)) return ["bad", "Remplace θ par la température lue dans v = 331,5 + 0,607 × θ."];
+  note("vref", "Valeur de référence", fmt(a.v, 1) + " m/s"); return ["ok", "Compare maintenant tes deux mesures à cette valeur."];
+});
+txt("#t-val4", "val4", "Les deux méthodes (retard, longueur d’onde) sont-elles en accord entre elles et avec la référence ? Laquelle est la plus précise, et pourquoi ? Que devient ta prévision ?", "L’écart avec la référence est de… ; u(v) = u(λ) × f = …");
+function recap() {
+  var r3 = st.cuve.map(function (r) { return "à " + r.f + " Hz, λ = " + fmt(r.lam, 2) + " cm"; }).join(" ; ");
+  $("#recap3").textContent = "Ma prévision (de 10 à 20 Hz) : " + (st.prev3 || "non enregistrée") + ". Mes mesures : " + (r3 || "aucune pour l’instant") + ".";
+  $("#recap4").textContent = "Prévision du recul : " + (st.prevD == null ? "non enregistrée" : fmt(st.prevD, 1) + " mm") + " · λ mesurée : " + (st.lamUS == null ? "à mesurer" : fmt(st.lamUS, 2) + " mm") + " · v par le retard : " + (st.vSalves == null ? "à mesurer (étape 2)" : fmt(st.vSalves, 0) + " m/s") + " · v par λ : " + (st.vLam == null ? "à calculer" : fmt(st.vLam, 1) + " m/s") + ".";
+}
+
+/* =================== Étape 5 =================== */
+mcq("#q-eau", "eau", "Par rapport à l’air, dans l’eau…", [
+  ["f augmente et λ ne change pas", false, "La fréquence est imposée par la source."],
+  ["f ne change pas et λ augmente", true, "v est plus grande dans l’eau, et λ = v / f."],
+  ["f ne change pas et λ diminue", false, "λ = v / f : v augmente, donc λ aussi."]]);
+form("#f-eau", "", [["l", "λ dans l’eau", "mm"]], function (a) {
+  if (!near(a.l, 37.5, 0.01)) return ["bad", "λ = v / f, puis convertis en millimètres."];
+  note("leau", "λ dans l’eau", fmt(a.l, 1) + " mm"); return ["ok", "Environ 4 fois plus que dans l’air."];
+});
+form("#f-sonar", "Sonar : un bateau émet un signal ultrasonore vers le fond. L’écho revient avec un retard de " + fmt(ECHO, 1) + " ms (v = 1 500 m·s⁻¹ dans l’eau). Quelle est la profondeur ?", [["h", "Profondeur", "m"]], function (a) {
+  var d = 1500 * ECHO / 1000 / 2;
+  if (near(a.h, 2 * d, 0.02)) return ["bad", "L’onde fait un aller-retour : la distance parcourue vaut deux fois la profondeur."];
+  if (!near(a.h, d, 0.02)) return ["bad", "d = v × Δt / 2, avec Δt en secondes."];
+  note("sonar", "Sonar", "Δt = " + fmt(ECHO, 1) + " ms ; profondeur = " + fmt(a.h, 2) + " m"); return ["ok", "Tu as bien compté l’aller-retour."];
+});
+form("#f-bbc", "Retour à la BBC : calcule la longueur d’onde de l’émission à 15 735 kHz (onde électromagnétique, c = 3,00 × 10⁸ m·s⁻¹).", [["l", "λ", "m"]], function (a) {
+  if (!near(a.l, 3e8 / 15735e3, 0.01)) return ["bad", "λ = c / f, avec f en hertz (1 kHz = 10³ Hz)."];
+  note("bbc", "BBC 15 735 kHz", "λ = " + fmt(a.l, 1) + " m"); return ["ok", "Environ 19 m : « courtes » par comparaison avec les grandes ondes, qui mesurent plus d’un kilomètre."];
+});
+txt("#t-com", "c1", "1. La question posée", "On cherche…");
+txt("#t-com", "c2", "2. Ma démarche (montage, grandeurs mesurées, choix pour limiter l’incertitude)", "J’ai placé… J’ai mesuré n longueurs d’onde pour…");
+txt("#t-com", "c3", "3. Mes résultats et leur validation", "λ = (… ± …) mm ; v = … m·s⁻¹, à comparer à…");
+txt("#t-com", "c4", "4. Explique à un camarade le lien entre retard, période et longueur d’onde", "Deux points distants de λ… car pendant une période…");
+function carnet() {
+  return ["Carnet : longueur d’onde et retard", "Nom, prénom : ", "Modèle théorique : " + (Bruit.theorique() ? "oui" : "non"), ""].concat(order.filter(function (k) { return trace[k].v; }).map(function (k) { return "• " + trace[k].l + "\n  " + trace[k].v; })).join("\n");
+}
+$("#b-copie").addEventListener("click", function () {
+  var t = carnet(), s = $("#secours");
+  function fallback() { s.hidden = false; s.value = t; s.select(); $("#com-st").textContent = "Sélectionne et copie le texte ci-dessous."; }
+  try { navigator.clipboard.writeText(t).then(function () { $("#com-st").textContent = "Carnet copié."; }, fallback); } catch (e) { fallback(); }
+});
+$("#b-print").addEventListener("click", function () {
+  var z = $("#print-zone"); z.textContent = ""; z.appendChild(el("pre", null, carnet()));
+  document.body.classList.add("printing"); try { window.print(); } catch (e) { $("#com-st").textContent = "Impression indisponible ici : utilise « Copier mon carnet »."; }
+});
+window.addEventListener("afterprint", function () { document.body.classList.remove("printing"); });
+$("#b-reset").addEventListener("click", function () { location.reload(); });
+
+/* « Effacer le tableau » vide aussi les mesures gardées pour le bilan et le carnet. */
+[["#tab-s", function () { rowsS = []; st.vSalves = null; delete trace.salves; order = order.filter(function (k) { return k !== "salves"; }); }],
+ ["#tab-c", function () { st.cuve = []; delete trace.cuve; order = order.filter(function (k) { return k !== "cuve"; }); }]].forEach(function (c) {
+  $(c[0]).addEventListener("click", function (e) { if (e.target.textContent === "Effacer le tableau") { c[1](); recap(); } });
+});
+
+/* =================== Navigation =================== */
+S.tabs("#steps", function (v) {
+  for (var i = 1; i <= 5; i++) $("#s" + i).hidden = String(i) !== v;
+  redrawAll(); anim(); $("#steps").scrollIntoView({ block: "start" });
+}, "1");
+Bruit.bascule("#bruit-hote", { onChange: function () { thermo(); redrawAll(); } });
+var rz; window.addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(redrawAll, 100); });
+if (window.matchMedia) { var mqd = matchMedia("(prefers-color-scheme: dark)"); if (mqd.addEventListener) mqd.addEventListener("change", redrawAll); }
+lcdS(); lcdC(); strobeUI(); notesUI(); thermo(); recap(); redrawAll();
+})();
+</script>
+</body>
+</html>
